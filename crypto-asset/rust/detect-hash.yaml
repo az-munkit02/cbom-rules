@@ -1,0 +1,38 @@
+rules:
+  # Regex, not AST: opengrep does not parse macro arguments (format!, assert_eq!) or generic arguments (::<T>, <T as Trait>) as code (1.11.5).
+  - id: rust-rustcrypto-hash
+    message: $ALG
+    severity: INFO
+    languages: [rust]
+    pattern-either:
+      - pattern-regex: \b(?P<ALG>Md5|Sha1|Sha224|Sha256|Sha384|Sha512|Sha512_224|Sha512_256|Sha3_224|Sha3_256|Sha3_384|Sha3_512|Keccak(?:224|256|384|512)|Blake2b512|Blake2s256|Ripemd160)::\w+\s*\(
+      - pattern-regex: <\s*(?:\w+::)*(?P<ALG>Md5|Sha1|Sha224|Sha256|Sha384|Sha512|Sha512_224|Sha512_256|Sha3_224|Sha3_256|Sha3_384|Sha3_512|Keccak(?:224|256|384|512)|Blake2b512|Blake2s256|Ripemd160)\s*(?:>|,|\s+as\b)
+
+  - id: rust-md5-crate
+    message: MD5
+    severity: INFO
+    languages: [rust]
+    pattern: md5::compute(...)
+
+  - id: rust-blake3
+    message: BLAKE3
+    severity: INFO
+    languages: [rust]
+    pattern-either:
+      - pattern: blake3::hash(...)
+      - pattern: blake3::keyed_hash(...)
+      - pattern: blake3::derive_key(...)
+      - pattern: blake3::Hasher::$F(...)
+
+  - id: rust-openssl-hash
+    message: $ALG
+    severity: INFO
+    languages: [rust]
+    patterns:
+      - pattern: $P::$F(...)
+      - metavariable-regex:
+          metavariable: $P
+          regex: ^(?:\w+::)*(?:MessageDigest|sha)$
+      - metavariable-regex:
+          metavariable: $F
+          regex: ^(?P<ALG>md5|sha1|sha224|sha256|sha384|sha512|sha512_224|sha512_256|sha3_224|sha3_256|sha3_384|sha3_512|ripemd160|sm3|shake_128|shake_256)$

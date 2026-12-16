@@ -1,0 +1,54 @@
+rules:
+  - id: rust-rustcrypto-ec
+    message: $K-$C
+    severity: INFO
+    languages: [rust]
+    pattern-regex: \b(?P<C>p224|p256|p384|p521)::(?:\{[^}]*?\b)?(?P<K>ecdsa|ecdh)\b
+
+  - id: rust-rustcrypto-ec-imported
+    message: $K-$C
+    severity: INFO
+    languages: [rust]
+    patterns:
+      - pattern-inside: |
+          use $C::$K::$X;
+          ...
+      - pattern: $X::$F(...)
+      - metavariable-regex:
+          metavariable: $C
+          regex: ^(?:p224|p256|p384|p521)$
+      - metavariable-regex:
+          metavariable: $K
+          regex: ^(?:ecdsa|ecdh)$
+
+  - id: rust-rustcrypto-ec-key
+    message: EC-$C
+    severity: INFO
+    languages: [rust]
+    pattern-regex: \b(?P<C>p224|p256|p384|p521)::(?:SecretKey|PublicKey|NonZeroScalar)\b
+
+  - id: rust-rustcrypto-k256
+    message: $K-secp256k1
+    severity: INFO
+    languages: [rust]
+    pattern-regex: \bk256::(?:\{[^}]*?\b)?(?P<K>ecdsa|ecdh)\b
+
+  - id: rust-dalek
+    message: $ALG
+    severity: INFO
+    languages: [rust]
+    pattern-regex: '\b(?P<ALG>ed25519|x25519)_dalek::'
+
+  - id: rust-openssl-ec-curve
+    message: $C
+    severity: INFO
+    languages: [rust]
+    pattern: EcGroup::from_curve_name(Nid::$C)
+
+  - id: rust-openssl-ec-variable-curve
+    message: EC
+    severity: INFO
+    languages: [rust]
+    patterns:
+      - pattern: EcGroup::from_curve_name($V)
+      - pattern-not: EcGroup::from_curve_name(Nid::$C)

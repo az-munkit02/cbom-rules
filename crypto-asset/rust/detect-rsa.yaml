@@ -1,0 +1,50 @@
+rules:
+  - id: rust-rsa-keygen-size
+    message: RSA-$N
+    severity: INFO
+    languages: [rust]
+    patterns:
+      - pattern-either:
+          - pattern: $K::new($R, $N)
+          - pattern: $K::new_with_exp($R, $N, $E)
+          - pattern: $K::generate($N)
+          - pattern: $K::generate_with_e($N, $E)
+      - metavariable-regex:
+          metavariable: $K
+          regex: ^(?:\w+::)*(?:RsaPrivateKey|Rsa)$
+      - metavariable-regex:
+          metavariable: $N
+          regex: ^\d+$
+
+  - id: rust-rsa-keygen-variable-size
+    message: RSA
+    severity: INFO
+    languages: [rust]
+    patterns:
+      - pattern-either:
+          - pattern: $K::new($R, $N)
+          - pattern: $K::new_with_exp($R, $N, $E)
+          - pattern: $K::generate($N)
+          - pattern: $K::generate_with_e($N, $E)
+      - metavariable-regex:
+          metavariable: $K
+          regex: ^(?:\w+::)*(?:RsaPrivateKey|Rsa)$
+      - metavariable-regex:
+          metavariable: $N
+          regex: ^(?!\d+$)
+
+  - id: rust-rsa
+    message: RSA
+    severity: INFO
+    languages: [rust]
+    patterns:
+      - pattern-either:
+          - pattern: $K::$F(...)
+          - pattern: $K::$F::<$H>(...)
+      - metavariable-regex:
+          metavariable: $K
+          regex: ^(?:\w+::)*(?:RsaPrivateKey|RsaPublicKey|RsaKeyPair|Rsa|Oaep|Pss|Pkcs1v15Encrypt|Pkcs1v15Sign)$
+      - metavariable-regex:
+          metavariable: $F
+          regex: ^(?!(?:new_with_exp|generate|generate_with_e)$)
+      - pattern-not: $X::new($R, $N)

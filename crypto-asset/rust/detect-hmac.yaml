@@ -1,0 +1,19 @@
+rules:
+  # Regex, not AST: opengrep leaves $T unfilled in "type $A = Hmac<$T>;" (1.11.5).
+  - id: rust-hmac-hash
+    message: HMAC-$H
+    severity: INFO
+    languages: [rust]
+    pattern-regex: \b(?:Simple)?Hmac(?:::)?<\s*(?:\w+::)*(?P<H>Md5|Sha1|Sha224|Sha256|Sha384|Sha512|Sha512_224|Sha512_256|Sha3_224|Sha3_256|Sha3_384|Sha3_512|Keccak(?:224|256|384|512)|Blake2b512|Blake2s256|Ripemd160|Sm3)\s*>
+
+  - id: rust-hmac-variable-hash
+    message: HMAC
+    severity: INFO
+    languages: [rust]
+    pattern-regex: \b(?:Simple)?Hmac(?:::)?<\s*(?!(?:\w+::)*(?:Md5|Sha1|Sha224|Sha256|Sha384|Sha512|Sha512_224|Sha512_256|Sha3_224|Sha3_256|Sha3_384|Sha3_512|Keccak(?:224|256|384|512)|Blake2b512|Blake2s256|Ripemd160|Sm3)\s*>)
+
+  - id: rust-openssl-hmac
+    message: HMAC
+    severity: INFO
+    languages: [rust]
+    pattern: PKey::hmac(...)

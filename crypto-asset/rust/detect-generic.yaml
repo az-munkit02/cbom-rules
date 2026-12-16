@@ -1,0 +1,33 @@
+rules:
+  - id: rust-ring-algorithm
+    message: $ALG
+    severity: INFO
+    languages: [rust]
+    patterns:
+      - pattern: $M::$C
+      - metavariable-regex:
+          metavariable: $M
+          regex: ^(?:ring::)?(?:digest|aead|hmac|signature|agreement|pbkdf2)$
+      - metavariable-regex:
+          metavariable: $C
+          regex: ^(?P<ALG>SHA1_FOR_LEGACY_USE_ONLY|SHA256|SHA384|SHA512|SHA512_256|AES_128_GCM|AES_256_GCM|CHACHA20_POLY1305|HMAC_SHA1_FOR_LEGACY_USE_ONLY|HMAC_SHA256|HMAC_SHA384|HMAC_SHA512|ECDSA_P(?:256|384)_SHA(?:256|384)_(?:ASN1|FIXED)(?:_SIGNING)?|ED25519|RSA_PKCS1_\w+|RSA_PSS_\w+|X25519|ECDH_P(?:256|384)|PBKDF2_HMAC_SHA(?:1|256|384|512))$
+
+  - id: rust-ring-ed25519
+    message: Ed25519
+    severity: INFO
+    languages: [rust]
+    patterns:
+      - pattern: $T::$F(...)
+      - metavariable-regex:
+          metavariable: $T
+          regex: ^(?:\w+::)*Ed25519KeyPair$
+
+  - id: rust-jwt-algorithm
+    message: $A
+    severity: INFO
+    languages: [rust]
+    patterns:
+      - pattern: Algorithm::$A
+      - metavariable-regex:
+          metavariable: $A
+          regex: ^(?:(?:HS|RS|PS|ES)(?:256|384|512)|EdDSA)$

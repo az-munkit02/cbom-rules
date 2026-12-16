@@ -5,7 +5,7 @@
 - Source: https://github.com/script3r/cipherscope, patterns.toml at commit 7d1852c
 - License: MIT
 - crypto-imports.json copies the include and apis regexes from patterns.toml, then adds our own entries.
-- The library and symbol lists in crypto-asset/c/, cpp/ and go/ follow patterns.toml. The rules are our own opengrep rules.
+- The library and symbol lists in crypto-asset/c/, cpp/, go/ and rust/ follow patterns.toml. The rules are our own opengrep rules.
 - fixtures/ holds our own test files. The cipherscope test fixtures are not in this repo.
 
 ```
