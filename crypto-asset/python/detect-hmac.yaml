@@ -39,3 +39,16 @@ rules:
       - metavariable-regex:
           metavariable: $C
           regex: ^(Signer|TimestampSigner|Serializer|TimedSerializer|URLSafeSerializer|URLSafeTimedSerializer)$
+
+  - id: python-hmac-variable-hash
+    message: HMAC
+    severity: INFO
+    languages: [python]
+    patterns:
+      - pattern-either:
+          - pattern: hmac.new($K, $M, $H)
+          - pattern: hmac.new($K, ..., digestmod=$H)
+          - pattern: hmac.digest($K, $M, $H)
+      - metavariable-regex:
+          metavariable: $H
+          regex: (?i)^(?!(?:hashlib\.)?["']?(?:md5|sha1|sha224|sha256|sha384|sha512|sha3_(?:224|256|384|512)|blake2b|blake2s)["']?$)

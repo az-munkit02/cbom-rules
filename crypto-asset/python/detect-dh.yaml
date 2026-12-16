@@ -10,3 +10,15 @@ rules:
       - metavariable-regex:
           metavariable: $N
           regex: ^\d+$
+
+  - id: python-dh-variable-size
+    message: DH
+    severity: INFO
+    languages: [python]
+    patterns:
+      - pattern-either:
+          - pattern: cryptography.hazmat.primitives.asymmetric.dh.generate_parameters(..., key_size=$N, ...)
+          - pattern: cryptography.hazmat.primitives.asymmetric.dh.generate_parameters($G, $N, ...)
+      - metavariable-regex:
+          metavariable: $N
+          regex: ^(?!\d+$)

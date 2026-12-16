@@ -66,3 +66,17 @@ rules:
     severity: INFO
     languages: [python]
     pattern: cryptography.hazmat.primitives.asymmetric.x448.$C.$M(...)
+
+  - id: python-ec-keygen-variable-curve
+    message: EC
+    severity: INFO
+    languages: [python]
+    patterns:
+      - pattern-either:
+          - pattern: cryptography.hazmat.primitives.asymmetric.ec.generate_private_key(...)
+          - pattern: Crypto.PublicKey.ECC.generate(...)
+          - pattern: Cryptodome.PublicKey.ECC.generate(...)
+      - pattern-not: cryptography.hazmat.primitives.asymmetric.ec.generate_private_key(cryptography.hazmat.primitives.asymmetric.ec.$C(...), ...)
+      - pattern-not: cryptography.hazmat.primitives.asymmetric.ec.generate_private_key(curve=cryptography.hazmat.primitives.asymmetric.ec.$C(...), ...)
+      - pattern-not: Crypto.PublicKey.ECC.generate(..., curve="$C", ...)
+      - pattern-not: Cryptodome.PublicKey.ECC.generate(..., curve="$C", ...)

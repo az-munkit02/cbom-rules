@@ -67,3 +67,21 @@ rules:
       - pattern: Cryptodome.Signature.pkcs1_15.new(...)
       - pattern: Crypto.Cipher.PKCS1_v1_5.new(...)
       - pattern: Cryptodome.Cipher.PKCS1_v1_5.new(...)
+
+  - id: python-rsa-keygen-variable-size
+    message: RSA
+    severity: INFO
+    languages: [python]
+    patterns:
+      - pattern-either:
+          - pattern: cryptography.hazmat.primitives.asymmetric.rsa.generate_private_key(..., key_size=$N, ...)
+          - pattern: cryptography.hazmat.primitives.asymmetric.rsa.generate_private_key($E, $N, ...)
+          - pattern: Crypto.PublicKey.RSA.generate($N, ...)
+          - pattern: Cryptodome.PublicKey.RSA.generate($N, ...)
+          - pattern: rsa.newkeys($N, ...)
+          - pattern: $K.generate_key(OpenSSL.crypto.TYPE_RSA, $N)
+          - pattern: paramiko.RSAKey.generate($N, ...)
+          - pattern: paramiko.RSAKey.generate(..., bits=$N, ...)
+      - metavariable-regex:
+          metavariable: $N
+          regex: ^(?!\d+$)
