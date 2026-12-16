@@ -6,3 +6,14 @@ rules:
     pattern-either:
       - pattern: crypto.createHmac("$ALG", ...)
       - pattern: createHmac("$ALG", ...)
+
+  - id: crypto-js-hmac-variable-hash
+    message: HMAC
+    severity: INFO
+    languages: [javascript, typescript]
+    patterns:
+      - pattern-either:
+          - pattern: crypto.createHmac($A, ...)
+          - pattern: createHmac($A, ...)
+      - pattern-not: crypto.createHmac("$S", ...)
+      - pattern-not: createHmac("$S", ...)
