@@ -17,7 +17,7 @@ rules:
     languages: [cpp]
     pattern-either:
       - pattern-regex: \bASN1::(?P<C>secp\d+[rk]1|sect\d+[rk]1|brainpoolP\d+r1)\s*\(
-      - pattern-regex: \bEC_Group(?:::from_name)?\s*\(\s*"(?P<C>[\w-]+)"
+      - pattern-regex: \bEC_Group(?:::from_name)?(?:\s+[A-Za-z_]\w*)?\s*[({]\s*"(?P<C>[\w-]+)"
 
   - id: cpp-ed25519
     message: Ed25519
