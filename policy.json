@@ -1,0 +1,279 @@
+{
+ "_about": "Status and security strength per algorithm family, read from the sources below. cbom-scan.py reads this file and holds no policy text. {X} in a string is the title of source X, or text X.",
+ "sources": {
+  "R2": {
+   "title": "NIST SP 800-131A Rev. 2 (2019)",
+   "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-131Ar2.pdf",
+   "sha256": "5c81a1095e0eee35ce0e627b8cc672c1c2239367b0de9bb53d7271c9ab9d7d27",
+   "stage": "final",
+   "read": "2026-12-08"
+  },
+  "R3": {
+   "title": "NIST SP 800-131A Rev. 3 draft (2024)",
+   "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-131Ar3.ipd.pdf",
+   "sha256": "5ffdb907e0e2375901151579422a370b655e131223a2588ea418c5df1dea6e7f",
+   "stage": "draft",
+   "read": "2026-12-08"
+  },
+  "IR": {
+   "title": "NIST IR 8547 (2026-10)",
+   "url": "https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf",
+   "sha256": "3049cdfdd7c20417cf588a3d55ace6e8813982d1499502b7ef69e9593b2dc280",
+   "stage": "final",
+   "read": "2026-12-08, Tables 2 and 4 checked again 2026-12-16"
+  },
+  "SP57": {
+   "title": "NIST SP 800-57 Part 1 Rev. 5",
+   "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-57pt1r5.pdf",
+   "sha256": "cc32391022c1382ac7c91490f6bcc8838e0f889925270da23ef4e800e2ecb7ad",
+   "stage": "final",
+   "read": "2026-12-11"
+  },
+  "OMB": {
+   "title": "OMB M-26-15",
+   "url": null,
+   "sha256": null,
+   "stage": "final",
+   "read": "2026-12-08"
+  }
+ },
+ "text": {
+  "QV": "quantum-vulnerable: deprecated after 2030, disallowed after 2035"
+ },
+ "families": {
+  "MD5": {
+   "status": "disallowed",
+   "note": "not an approved hash function",
+   "source": "{R2} Table 8 (not listed)"
+  },
+  "SHA1": {
+   "status": "deprecated",
+   "note": "disallowed for signature generation; disallowed in FIPS modules after 2030",
+   "source": "{R2} Table 8; {IR} Table 8 note 4"
+  },
+  "SHA224": {
+   "status": "deprecated",
+   "note": "draft: disallowed after 2030",
+   "source": "{R3} Sec. 10"
+  },
+  "SHA2": {
+   "status": "acceptable",
+   "note": "",
+   "source": "{R2} Table 8"
+  },
+  "SHA3": {
+   "status": "acceptable",
+   "note": "",
+   "source": "{R2} Table 8"
+  },
+  "AES": {
+   "status": "acceptable",
+   "note": "",
+   "source": "{IR} Table 6"
+  },
+  "3DES": {
+   "status": "disallowed",
+   "note": "TDEA encryption disallowed after 2023",
+   "source": "{R2} Table 1"
+  },
+  "DES": {
+   "status": "disallowed",
+   "note": "not an approved cipher",
+   "source": "{R2} Table 1 (not listed)"
+  },
+  "RC4": {
+   "status": "disallowed",
+   "note": "not an approved cipher",
+   "source": "{R2} Table 1 (not listed)"
+  },
+  "RC2": {
+   "status": "disallowed",
+   "note": "not an approved cipher",
+   "source": "{R2} Table 1 (not listed)"
+  },
+  "BLOWFISH": {
+   "status": "disallowed",
+   "note": "not an approved cipher",
+   "source": "{R2} Table 1 (not listed)"
+  },
+  "HMAC": {
+   "status": "acceptable",
+   "note": "key must be at least 112 bits",
+   "source": "{R2} Table 9"
+  },
+  "RSA": {
+   "status": "quantum-vulnerable",
+   "note": "{QV}; key < 2048 bits disallowed now",
+   "source": "{IR} Tables 2, 4; {R2} Tables 2, 5"
+  },
+  "ECDSA": {
+   "status": "quantum-vulnerable",
+   "note": "{QV}; curve < 224 bits disallowed now",
+   "source": "{IR} Table 2; {R2} Table 2"
+  },
+  "EDDSA": {
+   "status": "quantum-vulnerable",
+   "note": "{QV}",
+   "source": "{IR} Table 2"
+  },
+  "ECDH": {
+   "status": "quantum-vulnerable",
+   "note": "{QV}",
+   "source": "{IR} Table 4"
+  },
+  "DH": {
+   "status": "quantum-vulnerable",
+   "note": "{QV}",
+   "source": "{IR} Table 4"
+  },
+  "DSA": {
+   "status": "quantum-vulnerable",
+   "note": "draft retires DSA signature generation",
+   "source": "{OMB} App. A; {R3} Sec. 3"
+  },
+  "ML-DSA": {
+   "status": "pqc",
+   "note": "post-quantum signature (FIPS 204)",
+   "source": "{IR} Table 3"
+  },
+  "SLH-DSA": {
+   "status": "pqc",
+   "note": "post-quantum signature (FIPS 205)",
+   "source": "{IR} Table 3"
+  },
+  "ML-KEM": {
+   "status": "pqc",
+   "note": "post-quantum key establishment (FIPS 203)",
+   "source": "{IR} Table 5"
+  }
+ },
+ "overrides": {
+  "weak_key": {
+   "status": "disallowed",
+   "note": "key or curve gives less than 112-bit security",
+   "source": "{R2} Table 2; {R3} Sec. 3",
+   "rsa_min_size": 2048,
+   "ecdsa_min_size": 224,
+   "weak_strength": [
+    "<112",
+    "<=80"
+   ]
+  },
+  "weak_signature_hash": {
+   "status": "disallowed",
+   "note": "signature uses SHA-1 or MD5",
+   "source": "{R2} Table 8"
+  },
+  "aes_ecb": {
+   "status": "deprecated",
+   "note": "ECB mode: draft disallows it for secret data",
+   "source": "{R3} Sec. 2.2"
+  }
+ },
+ "strength": {
+  "rsa": {
+   "source": "{R3} Sec. 3",
+   "levels": [
+    [
+     2048,
+     "<112"
+    ],
+    [
+     3072,
+     "112"
+    ],
+    [
+     null,
+     ">=128"
+    ]
+   ]
+  },
+  "ecc": {
+   "source": "{SP57} Table 2",
+   "levels": [
+    [
+     512,
+     "256"
+    ],
+    [
+     384,
+     "192"
+    ],
+    [
+     256,
+     "128"
+    ],
+    [
+     224,
+     "112"
+    ]
+   ],
+   "below": "<=80"
+  },
+  "aes": {
+   "source": "{IR} Table 6",
+   "pq_category": {
+    "128": 1,
+    "192": 3,
+    "256": 5
+   }
+  },
+  "hash": {
+   "source": "{IR} Table 8 (collision)",
+   "levels": {
+    "SHA1": [
+     "<80",
+     null
+    ],
+    "SHA224": [
+     "112",
+     null
+    ],
+    "256": [
+     "128",
+     2
+    ],
+    "384": [
+     "192",
+     4
+    ],
+    "512": [
+     "256",
+     5
+    ]
+   }
+  },
+  "pqc": {
+   "source": {
+    "ML-DSA": "{IR} Table 3",
+    "ML-KEM": "{IR} Table 5"
+   },
+   "levels": {
+    "44": [
+     "128",
+     2
+    ],
+    "65": [
+     "192",
+     3
+    ],
+    "87": [
+     "256",
+     5
+    ],
+    "512": [
+     "128",
+     1
+    ],
+    "768": [
+     "192",
+     3
+    ],
+    "1024": [
+     "256",
+     5
+    ]
+   }
+  }
+ }
+}

@@ -98,6 +98,28 @@ def check_tests(root, opengrep):
                           "Fix the rule message (or its captures), or the marker if the rule is right.")
     return errors
 
+STATUSES = {"acceptable", "deprecated", "disallowed", "quantum-vulnerable", "pqc"}
+
+def check_policy(path):
+    """policy.json: every {X} names a source or text, every status is known, every source can be found again."""
+    p = json.loads(path.read_text())
+    refs, errors = set(p["sources"]) | set(p["text"]), []
+
+    def strings(x, where):
+        if isinstance(x, str):
+            yield where, x
+        for k, v in x.items() if isinstance(x, dict) else enumerate(x) if isinstance(x, list) else []:
+            yield from strings(v, f"{where}.{k}")
+    for where, s in strings({k: p[k] for k in ("families", "overrides", "strength")}, "policy.json"):
+        errors += [f"{where}: {{{x}}} is not in sources or text. Fix: add it there, or correct the name"
+                   for x in re.findall(r"\{(\w+)\}", s) if x not in refs]
+    for kind in ("families", "overrides"):
+        errors += [f"policy.json {kind}.{k}: status {v['status']!r} is not one of {sorted(STATUSES)}"
+                   for k, v in p[kind].items() if v["status"] not in STATUSES]
+    errors += [f"policy.json sources.{k}: needs {sorted({'title', 'url', 'sha256', 'stage', 'read'} - set(v))} so the source can be checked again"
+               for k, v in p["sources"].items() if {"title", "url", "sha256", "stage", "read"} - set(v)]
+    return errors
+
 if __name__ == "__main__":
     self_test()
     root = Path(__file__).parent / "crypto-asset"
@@ -107,5 +129,6 @@ if __name__ == "__main__":
     if opengrep and subprocess.run([opengrep, "scan", "--config", str(root), "--validate", "--quiet"], stdout=subprocess.DEVNULL).returncode:
         errors.append("opengrep --validate failed")
     errors += check_tests(root, opengrep)
-    print("\n".join(errors) or f"ok: {len(files)} rule files, tests and messages pass")
+    errors += check_policy(Path(__file__).parent / "policy.json")
+    print("\n".join(errors) or f"ok: {len(files)} rule files, tests, messages and policy.json pass")
     sys.exit(1 if errors else 0)
