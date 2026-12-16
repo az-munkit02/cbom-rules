@@ -134,7 +134,13 @@ Run the commands from the root of cbom-extractor.
 
    Some tests in this file expect a status, for example "ML-KEM-768 is pqc" or "ECDSA is deprecated on 2031-01-01". A policy change can make them fail. This is correct: the tests are the specification. Change the expected value in the same change, and only if the new value is correct.
 
-3. For a rule change, scan the targets again and compare with the last output. Lost findings must be 0, or you must explain each one. Score the corpus with `python3 scanner/src/score-corpus.py <corpus> <cbom-result.json> <root>` and compare with the last score.
+3. For a rule change, scan the targets again and compare with the last run:
+
+   ```sh
+   python3 scanner/src/regress.py output/<new folder> --base output/<last folder>
+   ```
+
+   It exits 1 if a target lost a finding (file, line and family). Fix the rule, or explain each lost finding. It uses the opengrep and cipherscope that are on PATH. If cipherscope is not installed, the scan records "not installed" and continues. Compare only two runs made with the same tools. Score the corpus with `python3 scanner/src/score-corpus.py <corpus> <cbom-result.json> <root>` and compare with the last score.
 4. Commit in cbom-rules first. Push, and make sure the cbom-rules CI passes.
 5. In cbom-extractor, move the submodule pointer (`git add scanner/rules`), commit, and open a pull request.
 6. Before you push cbom-extractor, look at the open pull requests and the remote branches. A merged pull request deletes its branch. A push to that branch name makes the branch again.
@@ -142,6 +148,5 @@ Run the commands from the root of cbom-extractor.
 
 ## Known gaps
 
-1. `score-corpus.py` and `score-recall.py` are in cbom-extractor `scanner/src/`. The script that scans all targets and lists lost findings between two runs is not in a repo yet.
-2. Old reports need a new scan. A mode that applies a new policy to an old `cbom.cdx.json` without a scan does not exist yet.
-3. `cbom.cdx.json` does not record the rules commit or the policy version.
+1. Old reports need a new scan. A mode that applies a new policy to an old `cbom.cdx.json` without a scan does not exist yet.
+2. `cbom.cdx.json` does not record the rules commit or the policy version.
