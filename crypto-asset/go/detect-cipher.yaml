@@ -109,7 +109,6 @@ rules:
           metavariable: $F
           regex: ^poly1305\.(?:Sum|Verify|New)$
 
-  # One rule per cipher: opengrep 1.11.5 does not join named captures of two metavariable-regex clauses in one message.
   - id: go-aes-mode
     message: AES-$MODE
     severity: INFO
