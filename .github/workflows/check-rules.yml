@@ -1,0 +1,15 @@
+name: check-rules
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install opengrep v2.1.0 (same binary and sha256 as the cbom-extractor image)
+        run: |
+          curl -fsSLo /usr/local/bin/opengrep https://github.com/opengrep/opengrep/releases/download/v2.1.0/opengrep_linux_x86
+          echo "d6a68a84c01a3d8ee933f60847decf1b4d0fd7791a26833b32b95922baf28974  /usr/local/bin/opengrep" | sha256sum -c -
+          chmod +x /usr/local/bin/opengrep
+      - run: python3 check-rules.py
