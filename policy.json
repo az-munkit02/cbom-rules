@@ -1,5 +1,5 @@
 {
- "_about": "Status and security strength per algorithm family, read from the sources below. cbom-scan.py reads this file and holds no policy text. {X} in a string is the title of source X, or text X.",
+ "_about": "Status and security strength per algorithm family, read from the sources below. cbom-scan.py reads this file and holds no policy text. {X} in a string is the title of source X, or text X. A family with a timeline changes status on each step's date; \"after 2030\" means from 2031-01-01 ({R3}: \"deprecated through December 31, 2030, and disallowed after 2030\").",
  "sources": {
   "R2": {
    "title": "NIST SP 800-131A Rev. 2 (2019)",
@@ -40,6 +40,30 @@
  "text": {
   "QV": "quantum-vulnerable: deprecated after 2030, disallowed after 2035"
  },
+ "timelines": {
+  "quantum_vulnerable": {
+   "source": "{IR} Tables 2, 4",
+   "steps": [
+    {
+     "from": "2031-01-01",
+     "status": "deprecated"
+    },
+    {
+     "from": "2036-01-01",
+     "status": "disallowed"
+    }
+   ]
+  },
+  "disallowed_after_2030": {
+   "source": "{IR} Table 8 note 4; {R3} Table 4",
+   "steps": [
+    {
+     "from": "2031-01-01",
+     "status": "disallowed"
+    }
+   ]
+  }
+ },
  "families": {
   "MD5": {
    "status": "disallowed",
@@ -49,12 +73,14 @@
   "SHA1": {
    "status": "deprecated",
    "note": "disallowed for signature generation; disallowed in FIPS modules after 2030",
-   "source": "{R2} Table 8; {IR} Table 8 note 4"
+   "source": "{R2} Table 8; {IR} Table 8 note 4",
+   "timeline": "disallowed_after_2030"
   },
   "SHA224": {
    "status": "deprecated",
    "note": "draft: disallowed after 2030",
-   "source": "{R3} Sec. 10"
+   "source": "{R3} Sec. 10",
+   "timeline": "disallowed_after_2030"
   },
   "SHA2": {
    "status": "acceptable",
@@ -104,27 +130,32 @@
   "RSA": {
    "status": "quantum-vulnerable",
    "note": "{QV}; key < 2048 bits disallowed now",
-   "source": "{IR} Tables 2, 4; {R2} Tables 2, 5"
+   "source": "{IR} Tables 2, 4; {R2} Tables 2, 5",
+   "timeline": "quantum_vulnerable"
   },
   "ECDSA": {
    "status": "quantum-vulnerable",
    "note": "{QV}; curve < 224 bits disallowed now",
-   "source": "{IR} Table 2; {R2} Table 2"
+   "source": "{IR} Table 2; {R2} Table 2",
+   "timeline": "quantum_vulnerable"
   },
   "EDDSA": {
    "status": "quantum-vulnerable",
    "note": "{QV}",
-   "source": "{IR} Table 2"
+   "source": "{IR} Table 2",
+   "timeline": "quantum_vulnerable"
   },
   "ECDH": {
    "status": "quantum-vulnerable",
    "note": "{QV}",
-   "source": "{IR} Table 4"
+   "source": "{IR} Table 4",
+   "timeline": "quantum_vulnerable"
   },
   "DH": {
    "status": "quantum-vulnerable",
    "note": "{QV}",
-   "source": "{IR} Table 4"
+   "source": "{IR} Table 4",
+   "timeline": "quantum_vulnerable"
   },
   "DSA": {
    "status": "quantum-vulnerable",

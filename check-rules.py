@@ -110,7 +110,7 @@ def check_policy(path):
             yield where, x
         for k, v in x.items() if isinstance(x, dict) else enumerate(x) if isinstance(x, list) else []:
             yield from strings(v, f"{where}.{k}")
-    for where, s in strings({k: p[k] for k in ("families", "overrides", "strength")}, "policy.json"):
+    for where, s in strings({k: p[k] for k in ("families", "overrides", "strength", "timelines")}, "policy.json"):
         errors += [f"{where}: {{{x}}} is not in sources or text. Fix: add it there, or correct the name"
                    for x in re.findall(r"\{(\w+)\}", s) if x not in refs]
     for kind in ("families", "overrides"):
@@ -118,6 +118,13 @@ def check_policy(path):
                    for k, v in p[kind].items() if v["status"] not in STATUSES]
     errors += [f"policy.json sources.{k}: needs {sorted({'title', 'url', 'sha256', 'stage', 'read'} - set(v))} so the source can be checked again"
                for k, v in p["sources"].items() if {"title", "url", "sha256", "stage", "read"} - set(v)]
+    errors += [f"policy.json families.{k}: timeline {v['timeline']!r} is not in timelines"
+               for k, v in p["families"].items() if "timeline" in v and v["timeline"] not in p["timelines"]]
+    for k, t in p["timelines"].items():
+        days = [x["from"] for x in t["steps"]]
+        if not all(re.fullmatch(r"\d{4}-\d{2}-\d{2}", x) for x in days) or days != sorted(days):
+            errors.append(f"policy.json timelines.{k}: step dates must be YYYY-MM-DD in rising order, got {days}")
+        errors += [f"policy.json timelines.{k}: status {x['status']!r} is not one of {sorted(STATUSES)}" for x in t["steps"] if x["status"] not in STATUSES]
     return errors
 
 if __name__ == "__main__":
