@@ -1,5 +1,4 @@
 rules:
-  # Package and function lists follow cipherscope v0.3.0 patterns.toml (MIT) for Go std crypto, x/crypto, Tink and CIRCL; the rest are our additions.
   - id: go-aes
     message: AES
     severity: INFO
@@ -110,7 +109,6 @@ rules:
           metavariable: $F
           regex: ^poly1305\.(?:Sum|Verify|New)$
 
-  # Block cipher mode: the block comes from the cipher constructor earlier in the same function.
   # One rule per cipher: opengrep 1.11.5 does not join named captures of two metavariable-regex clauses in one message.
   - id: go-aes-mode
     message: AES-$MODE

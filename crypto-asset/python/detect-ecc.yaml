@@ -1,5 +1,4 @@
 rules:
-  # Elliptic curves: ECDSA, ECDH, EdDSA, X25519.
   - id: python-ec-curve
     message: $C
     severity: INFO

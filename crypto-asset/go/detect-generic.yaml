@@ -1,5 +1,4 @@
 rules:
-  # Algorithm constants of Go libraries: JWT, JOSE, TLS, x509, SSH, Tink.
   - id: go-jwt-signing-method
     message: $ALG
     severity: INFO

@@ -63,7 +63,6 @@ rules:
           metavariable: $F
           regex: ^(?P<ALG>x448|ed448)\.\w+$
 
-  # filippo.io/nistec (used by Go std crypto and age): P-curve point arithmetic.
   - id: go-nistec
     message: P-$N
     severity: INFO
@@ -84,7 +83,6 @@ rules:
           metavariable: $F
           regex: ^bn256\.\w+$
 
-  # Key type assertion: pk.(ed25519.PublicKey), pk.(*rsa.PrivateKey). The package name is the algorithm.
   - id: go-key-type-assertion
     message: $P
     severity: INFO

@@ -1,6 +1,5 @@
 rules:
-  # C++ only libraries. C library rules (scanner/rules/crypto-asset/c/) also run on C++ files.
-  # Crypto++, Botan and Tink lists follow cipherscope v0.3.0 patterns.toml (MIT); jwt-cpp, Qt and Boost are our additions.
+  # C library rules (crypto-asset/c/) also run on C++ files.
   # ponytail: pattern-regex also matches inside comments (cipherscope strips comments); switch to AST patterns if comment hits show up.
   - id: cpp-cryptopp-algorithm
     message: $ALG
@@ -8,7 +7,6 @@ rules:
     languages: [cpp]
     pattern-either:
       - pattern-regex: \bCryptoPP::(?:Weak1?::)?(?P<ALG>AES|Rijndael|DES_EDE[23]|DES_XEX3|DES|Blowfish|Twofish|Serpent|CAST128|CAST256|RC2|RC5|RC6|IDEA|Camellia|SEED|XTEA|TEA|ARIA|SM4|XSalsa20|Salsa20|ChaChaTLS|XChaCha20Poly1305|ChaCha20Poly1305|ChaCha|MARC4|ARC4|SHA1|SHA224|SHA256|SHA384|SHA512|SHA3_(?:224|256|384|512)|SHAKE(?:128|256)|Keccak_\d+|MD2|MD4|MD5|RIPEMD160|Whirlpool|BLAKE2b|BLAKE2s|SM3|RSA|DSA|DH|ECDSA|ECDH|ECIES|ECGDSA|ed25519|x25519|Scrypt)\b
-      # "using namespace CryptoPP" code: nested types and constants of an algorithm class.
       - pattern-regex: \b(?:Weak1?::)?(?P<ALG>AES|Rijndael|DES_EDE[23]|DES|Blowfish|Twofish|Serpent|CAST128|CAST256|RC2|RC5|RC6|IDEA|Camellia|SEED|XTEA|TEA|ARIA|SM4|Salsa20|XSalsa20|XChaCha20Poly1305|ChaCha20Poly1305|ChaCha|SHA1|SHA224|SHA256|SHA384|SHA512|SHA3_(?:224|256|384|512)|MD5|MD4|RIPEMD160|Whirlpool|BLAKE2b|BLAKE2s)::(?:Encryption|Decryption|DIGESTSIZE|BLOCKSIZE|DEFAULT_KEYLENGTH|MAX_KEYLENGTH|MIN_KEYLENGTH)\b
 
   # Hash object declared without the namespace ("SHA256 h;"). AST pattern, so comments do not match.

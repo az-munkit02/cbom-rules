@@ -1,5 +1,4 @@
 rules:
-  # Package and function lists follow cipherscope v0.3.0 patterns.toml (MIT) for Go std crypto and x/crypto; the rest are our additions.
   # Selector pattern ($P.$X), not a call: it also matches a hash passed as a value, as in hmac.New(md5.New, key).
   - id: go-sha256
     message: SHA-256

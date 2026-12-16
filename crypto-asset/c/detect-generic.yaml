@@ -1,6 +1,5 @@
 rules:
   # C rules also run on C++: C++ code calls these C libraries the same way.
-  # Library and symbol lists follow cipherscope v0.3.0 patterns.toml (MIT); see scanner/THIRD_PARTY_NOTICES.md.
   - id: c-openssl-evp-algorithm
     message: $ALG
     severity: INFO
@@ -11,7 +10,6 @@ rules:
           metavariable: $F
           regex: ^EVP_(?P<ALG>(?:aes|aria|camellia|sm4)_\d+_(?:cbc|ecb|ctr|gcm|ccm|ocb|xts|ofb|cfb\d*|wrap(?:_pad)?|siv|gcm_siv)|des_ede3?(?:_\w+)?|des_\w+|bf_\w+|cast5_\w+|idea_\w+|rc2_\w+|rc4(?:_40)?|seed_\w+|sm4_\w+|chacha20(?:_poly1305)?|md4|md5|mdc2|sha1|sha224|sha256|sha384|sha512(?:_224|_256)?|sha3_\d+|shake\d+|ripemd160|whirlpool|blake2b512|blake2s256|sm3)$
 
-  # One-shot and streaming hash calls: OpenSSL SHA256(), SHA1_Init(); BSD libmd MD5Data(), SHA256_File().
   - id: c-hash-call
     message: $ALG
     severity: INFO
@@ -22,7 +20,6 @@ rules:
           metavariable: $F
           regex: ^(?P<ALG>MD4|MD5|SHA1|SHA224|SHA256|SHA384|SHA512|RIPEMD160|WHIRLPOOL)_?(?:Init|Update|Final|Transform|End|Data|File|FileChunk|Pad)?$
 
-  # OpenSSL legacy low-level cipher calls (DES_ecb_encrypt, AES_set_encrypt_key, BF_cbc_encrypt, RC4).
   - id: c-openssl-low-level-cipher
     message: $ALG
     severity: INFO
@@ -75,7 +72,6 @@ rules:
           metavariable: $F
           regex: ^crypto_generichash(?:_\w+)?$
 
-  # Algorithm constants of other C libraries.
   - id: c-algorithm-constant
     message: $ALG
     severity: INFO
@@ -99,8 +95,6 @@ rules:
     languages: [c, cpp]
     pattern-regex: \bMLKEM(?P<ALG>512|768|1024)_(?:SECRETKEYBYTES|PUBLICKEYBYTES|CIPHERTEXTBYTES|BYTES)\b
 
-  # Libraries that cipherscope v0.3.0 has no C patterns for (added after the curl run, 2026-12-15):
-  # wolfSSL hashes and ciphers, Apple CommonCrypto, GnuTLS nettle, Windows CryptoAPI and CNG.
   - id: c-wolfssl-algorithm
     message: $ALG
     severity: INFO
