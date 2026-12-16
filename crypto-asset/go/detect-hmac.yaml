@@ -3,11 +3,19 @@ rules:
     message: HMAC-$H
     severity: INFO
     languages: [go]
-    patterns:
-      - pattern-either:
-          - pattern: hmac.New($H.New, ...)
-          - pattern: hmac.New($H.New384, ...)
-          - pattern: hmac.New($H.New224, ...)
+    pattern: hmac.New($H.New, ...)
+
+  - id: go-hmac-sha384
+    message: HMAC-SHA-384
+    severity: INFO
+    languages: [go]
+    pattern: hmac.New(sha512.New384, ...)
+
+  - id: go-hmac-sha224
+    message: HMAC-SHA-224
+    severity: INFO
+    languages: [go]
+    pattern: hmac.New(sha256.New224, ...)
 
   - id: go-hmac
     message: HMAC

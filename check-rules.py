@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Checks the opengrep rules for message mistakes that opengrep accepts but fills wrong. Run: python3 check-rules.py"""
+"""Checks the opengrep rules: message mistakes that opengrep accepts but fills wrong, a test for every rule, expected messages. Run: python3 check-rules.py"""
+import json
 import re
 import shutil
 import subprocess
@@ -50,15 +51,61 @@ def self_test():
     assert check_rule("t", good) == []
     assert "one line" in check_rule("t", "x\n    message: |\n      AES\n")[0]
 
+def check_tests(root, opengrep):
+    ids_of = {y: re.findall(r"(?m)^  - id: (\S+)", y.read_text()) for y in sorted(root.rglob("*.yaml"))}
+    seen, errors, wanted = {}, [], {}
+    for y, ids in ids_of.items():
+        for i in ids:
+            if i in seen:
+                errors.append(f"{y}: rule id {i} also in {seen[i]}. Fix: give every rule a unique id.")
+            seen[i] = y
+        tests = [t for t in y.parent.glob(y.stem + ".*") if t.suffix not in (".yaml", ".yml")]
+        if not tests:
+            errors.append(f"{y}: no test file. Fix: add {y.stem}.<ext> next to it: each used line has '// ruleid: <id>' on the line above "
+                          "and '// message: <expected message>' at its end; cover the algorithm with and without its strength set.")
+        annotated = set()
+        for t in tests:
+            lines = t.read_text().splitlines()
+            for n, line in enumerate(lines):
+                m = re.search(r"\bruleid:\s*(.+?)\s*$", line)
+                if not m:
+                    continue
+                annotated |= {x.strip() for x in m.group(1).split(",")}
+                target = lines[n + 1] if n + 1 < len(lines) else ""
+                mark = re.search(r"\bmessage:\s*(.+?)\s*$", target)
+                if not mark:
+                    errors.append(f"{t}:{n + 2}: no '// message:' marker. Fix: end the line with '// message: <expected message>' (comma between several).")
+                else:
+                    wanted[(str(t.resolve()), n + 2)] = (set(ids), {x.strip() for x in mark.group(1).split(",")})
+        for i in sorted(set(ids) - annotated):
+            errors.append(f"{y}: rule {i} has no test. Fix: add a line that uses it, with '// ruleid: {i}' above it, in {y.stem}.<ext>.")
+    if not opengrep:
+        return errors + ["opengrep not on PATH: opengrep test and the message check did not run"]
+    test = subprocess.run([opengrep, "test", str(root)], capture_output=True, text=True)
+    if test.returncode:
+        out = re.sub(r"\x1b\[[0-9;]*m", "", test.stdout + test.stderr)
+        errors += [l for l in out.splitlines() if "test failed" in l or "ERROR" in l] or ["opengrep test failed"]
+    files = sorted({k[0] for k in wanted})
+    scan = subprocess.run([opengrep, "scan", "--config", str(root), "--json", "--quiet", "--no-git-ignore", *files], capture_output=True, text=True)
+    got = {}
+    for r in json.loads(scan.stdout)["results"]:
+        if not VAR.search(r["extra"]["message"]):
+            got.setdefault((str(Path(r["path"]).resolve()), r["start"]["line"], r["check_id"].rsplit(".", 1)[1]), set()).add(r["extra"]["message"])
+    for (path, line), (ids, expected) in sorted(wanted.items()):
+        actual = set().union(*[m for (p, l, i), m in got.items() if p == path and l == line and i in ids])
+        if actual != expected:
+            errors.append(f"{path}:{line}: message {sorted(actual)}, test expects {sorted(expected)}. "
+                          "Fix the rule message (or its captures), or the marker if the rule is right.")
+    return errors
+
 if __name__ == "__main__":
     self_test()
     root = Path(__file__).parent / "crypto-asset"
     files = sorted(root.rglob("*.yaml"))
     errors = [e for f in files for e in check_file(f)]
-    print("\n".join(errors) or f"ok: {len(files)} files")
-    if shutil.which("opengrep"):
-        errors += ["opengrep --validate failed"] if subprocess.run(["opengrep", "scan", "--config", str(root), "--validate", "--quiet"],
-                                                                   stdout=subprocess.DEVNULL).returncode else []
-    else:
-        print("opengrep not on PATH: rule syntax not validated")
+    opengrep = shutil.which("opengrep")
+    if opengrep and subprocess.run([opengrep, "scan", "--config", str(root), "--validate", "--quiet"], stdout=subprocess.DEVNULL).returncode:
+        errors.append("opengrep --validate failed")
+    errors += check_tests(root, opengrep)
+    print("\n".join(errors) or f"ok: {len(files)} rule files, tests and messages pass")
     sys.exit(1 if errors else 0)

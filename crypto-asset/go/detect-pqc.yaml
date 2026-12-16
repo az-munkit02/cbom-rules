@@ -48,7 +48,7 @@ rules:
       - pattern: $F(...)
       - metavariable-regex:
           metavariable: $F
-          regex: ^(?P<ALG>mlkem|mldsa|mlkem768|xwing)\.\w+$
+          regex: ^(?P<ALG>mlkem|mldsa|xwing)\.(?!(?:GenerateKey|NewDecapsulationKey|NewEncapsulationKey)(?:768|1024)$)\w+$
 
   - id: go-hpke
     message: $ALG
