@@ -16,8 +16,8 @@ fn ecc_use(nid: Nid) {
     let b = p256::SecretKey::random(&mut OsRng); // message: EC-p256
     // ruleid: rust-rustcrypto-ec-imported
     let e = SigningKey::random(&mut OsRng); // message: ecdsa-p256
-    // todoruleid: rust-rustcrypto-ec-imported
-    let f = EphemeralSecret::random(&mut OsRng);
+    // ruleid: rust-rustcrypto-ec-imported
+    let f = EphemeralSecret::random(&mut OsRng); // message: ecdh-p384
     // ruleid: rust-openssl-ec-curve
     let c = EcGroup::from_curve_name(Nid::SECP384R1); // message: SECP384R1
     // ruleid: rust-openssl-ec-variable-curve

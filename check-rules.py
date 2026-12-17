@@ -53,7 +53,7 @@ def self_test():
 
 def check_tests(root, opengrep):
     ids_of = {y: re.findall(r"(?m)^  - id: (\S+)", y.read_text()) for y in sorted(root.rglob("*.yaml"))}
-    seen, errors, wanted = {}, [], {}
+    seen, errors, wanted, todo = {}, [], {}, {}
     for y, ids in ids_of.items():
         for i in ids:
             if i in seen:
@@ -67,6 +67,8 @@ def check_tests(root, opengrep):
         for t in tests:
             lines = t.read_text().splitlines()
             for n, line in enumerate(lines):
+                if t2 := re.search(r"\btodoruleid:\s*(.+?)\s*$", line):
+                    todo[(str(t.resolve()), n + 2)] = {x.strip() for x in t2.group(1).split(",")}
                 m = re.search(r"\bruleid:\s*(.+?)\s*$", line)
                 if not m:
                     continue
@@ -85,14 +87,22 @@ def check_tests(root, opengrep):
             errors.append(f"{t}: test file with no rule file, so no test in it runs. Fix: add {t.stem}.yaml next to it.")
     if not opengrep:
         return errors + ["opengrep not on PATH: opengrep test and the message check did not run"]
+    ci = re.search(r"releases/download/v([\d.]+)/", (root.parent / ".github/workflows/check-rules.yml").read_text()).group(1)
+    local = subprocess.run([opengrep, "--version"], capture_output=True, text=True).stdout.strip()
+    if local != ci:
+        errors.append(f"{opengrep} is opengrep {local}, the CI and the cbom-extractor image use {ci}. "
+                      f"Fix: put opengrep {ci} first on PATH, so the tests prove what the product runs.")
     test = subprocess.run([opengrep, "test", str(root)], capture_output=True, text=True)
     if test.returncode:
         out = re.sub(r"\x1b\[[0-9;]*m", "", test.stdout + test.stderr)
         errors += [l for l in out.splitlines() if "test failed" in l or "ERROR" in l] or ["opengrep test failed"]
-    files = sorted({k[0] for k in wanted})
+    files = sorted({k[0] for k in wanted} | {k[0] for k in todo})
     scan = subprocess.run([opengrep, "scan", "--config", str(root), "--json", "--quiet", "--no-git-ignore", *files], capture_output=True, text=True)
-    got = {}
-    for r in json.loads(scan.stdout)["results"]:
+    results, got = json.loads(scan.stdout)["results"], {}
+    fired = {(str(Path(r["path"]).resolve()), r["start"]["line"], r["check_id"].rsplit(".", 1)[1]) for r in results}
+    errors += [f"{p}:{l}: rule {i} now finds this todoruleid line. Fix: change todoruleid to ruleid and end the line with "
+               "'// message: <expected message>'." for (p, l), ids in sorted(todo.items()) for i in sorted(ids) if (p, l, i) in fired]
+    for r in results:
         if not VAR.search(r["extra"]["message"]):
             got.setdefault((str(Path(r["path"]).resolve()), r["start"]["line"], r["check_id"].rsplit(".", 1)[1]), set()).add(r["extra"]["message"])
     for (path, line), (ids, expected) in sorted(wanted.items()):
