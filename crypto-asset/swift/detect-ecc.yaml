@@ -1,0 +1,81 @@
+rules:
+  - id: swift-cryptokit-ecdsa
+    message: ECDSA-P$N
+    severity: INFO
+    languages: [swift]
+    patterns:
+      - pattern-either:
+          - pattern: '$C.Signing.$K(...)'
+          - pattern: 'extension $C.Signing.$K { ... }'
+      - metavariable-regex:
+          metavariable: $C
+          regex: ^(CryptoKit\.)?(SecureEnclave\.)?P(?P<N>256|384|521)$
+      - metavariable-regex:
+          metavariable: $K
+          regex: ^(PrivateKey|PublicKey|ECDSASignature)$
+
+  - id: swift-cryptokit-ecdh
+    message: ECDH-P$N
+    severity: INFO
+    languages: [swift]
+    patterns:
+      - pattern-either:
+          - pattern: '$C.KeyAgreement.$K(...)'
+          - pattern: 'extension $C.KeyAgreement.$K { ... }'
+      - metavariable-regex:
+          metavariable: $C
+          regex: ^(CryptoKit\.)?(SecureEnclave\.)?P(?P<N>256|384|521)$
+      - metavariable-regex:
+          metavariable: $K
+          regex: ^(PrivateKey|PublicKey)$
+
+  - id: swift-cryptokit-ed25519
+    message: Ed25519
+    severity: INFO
+    languages: [swift]
+    patterns:
+      - pattern-either:
+          - pattern: '$C.Signing.$K(...)'
+          - pattern: 'extension $C.Signing.$K { ... }'
+      - metavariable-regex:
+          metavariable: $C
+          regex: ^(CryptoKit\.)?Curve25519$
+      - metavariable-regex:
+          metavariable: $K
+          regex: ^(PrivateKey|PublicKey)$
+
+  - id: swift-cryptokit-x25519
+    message: X25519
+    severity: INFO
+    languages: [swift]
+    patterns:
+      - pattern-either:
+          - pattern: '$C.KeyAgreement.$K(...)'
+          - pattern: 'extension $C.KeyAgreement.$K { ... }'
+      - metavariable-regex:
+          metavariable: $C
+          regex: ^(CryptoKit\.)?Curve25519$
+      - metavariable-regex:
+          metavariable: $K
+          regex: ^(PrivateKey|PublicKey)$
+
+  - id: swift-sodium-ed25519
+    message: Ed25519
+    severity: INFO
+    languages: [swift]
+    patterns:
+      - pattern: '$S.sign.$F(...)'
+      - metavariable-regex:
+          metavariable: $F
+          regex: ^(keyPair|sign|signature|verify|open)$
+
+  - id: swift-sodium-x25519
+    message: X25519
+    severity: INFO
+    languages: [swift]
+    pattern-either:
+      - pattern: '$S.keyExchange.keyPair(...)'
+      - pattern: '$S.keyExchange.sessionKeyPair(...)'
+      - pattern: '$S.box.keyPair(...)'
+      - pattern: '$S.box.seal(...)'
+      - pattern: '$S.box.open(...)'

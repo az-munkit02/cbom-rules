@@ -1,0 +1,39 @@
+rules:
+  - id: swift-security-key-type
+    message: $T
+    severity: INFO
+    languages: [swift]
+    patterns:
+      - pattern: '$X'
+      - metavariable-regex:
+          metavariable: $X
+          regex: ^kSecAttrKeyType(?P<T>RSA|EC|ECSECPrimeRandom)$
+
+  # A dictionary literal is not a valid Swift pattern, so the size is read with a regex that stays inside one dictionary.
+  - id: swift-security-rsa-size
+    message: RSA-$N
+    severity: INFO
+    languages: [swift]
+    pattern-either:
+      - pattern-regex: kSecAttrKeyTypeRSA\b[^\[\]]{0,300}?kSecAttrKeySizeInBits(?:\s+as\s+String)?\s*:\s*(?P<N>\d+)
+      - pattern-regex: kSecAttrKeySizeInBits(?:\s+as\s+String)?\s*:\s*(?P<N>\d+)[^\[\]]{0,300}?kSecAttrKeyTypeRSA\b
+
+  - id: swift-security-ec-size
+    message: EC-P-$N
+    severity: INFO
+    languages: [swift]
+    pattern-either:
+      - pattern-regex: kSecAttrKeyTypeEC(?:SECPrimeRandom)?\b[^\[\]]{0,300}?kSecAttrKeySizeInBits(?:\s+as\s+String)?\s*:\s*(?P<N>256|384|521)\b
+      - pattern-regex: kSecAttrKeySizeInBits(?:\s+as\s+String)?\s*:\s*(?P<N>256|384|521)\b[^\[\]]{0,300}?kSecAttrKeyTypeEC(?:SECPrimeRandom)?\b
+
+  - id: swift-security-algorithm
+    message: $A
+    severity: INFO
+    languages: [swift]
+    patterns:
+      - pattern-either:
+          - pattern: 'SecKeyAlgorithm.$A'
+          - pattern: '.$A'
+      - metavariable-regex:
+          metavariable: $A
+          regex: ^(rsaSignature|rsaEncryption|ecdsaSignature|eciesEncryption|ecdhKeyExchange)\w+$

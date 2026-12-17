@@ -1,0 +1,130 @@
+rules:
+  - id: swift-cryptokit-aes-gcm
+    message: AES-GCM
+    severity: INFO
+    languages: [swift]
+    patterns:
+      - pattern-either:
+          - pattern: '$T.seal(...)'
+          - pattern: '$T.open(...)'
+          - pattern: '$T.SealedBox(...)'
+      - metavariable-regex:
+          metavariable: $T
+          regex: ^(CryptoKit\.)?AES\.GCM$
+
+  - id: swift-cryptokit-chachapoly
+    message: ChaCha20-Poly1305
+    severity: INFO
+    languages: [swift]
+    patterns:
+      - pattern-either:
+          - pattern: '$T.seal(...)'
+          - pattern: '$T.open(...)'
+          - pattern: '$T.SealedBox(...)'
+      - metavariable-regex:
+          metavariable: $T
+          regex: ^(CryptoKit\.)?ChaChaPoly$
+
+  - id: swift-cryptokit-aes-kw
+    message: AES-KW
+    severity: INFO
+    languages: [swift]
+    patterns:
+      - pattern-either:
+          - pattern: '$T.wrap(...)'
+          - pattern: '$T.unwrap(...)'
+      - metavariable-regex:
+          metavariable: $T
+          regex: ^(CryptoKit\.)?AES\.KeyWrap$
+
+  - id: swift-commoncrypto-cipher
+    message: $A
+    severity: INFO
+    languages: [swift]
+    patterns:
+      - pattern: '$X'
+      - metavariable-regex:
+          metavariable: $X
+          regex: ^kCCAlgorithm(?P<A>AES128|AES|DES|3DES|RC4|RC2|Blowfish)$
+
+  # kCCAlgorithmCAST is CAST-128, named CAST5 in RFC 2144.
+  - id: swift-commoncrypto-cast
+    message: CAST5
+    severity: INFO
+    languages: [swift]
+    pattern: 'kCCAlgorithmCAST'
+
+  - id: swift-commoncrypto-ecb
+    message: $A-ECB
+    severity: INFO
+    languages: [swift]
+    patterns:
+      - pattern-either:
+          - pattern: 'CCCrypt($OP, CCAlgorithm($ALG), $OPT, ...)'
+          - pattern: 'CCCryptorCreate($OP, CCAlgorithm($ALG), $OPT, ...)'
+      - metavariable-regex:
+          metavariable: $ALG
+          regex: ^kCCAlgorithm(?P<A>AES128|AES|DES|3DES|Blowfish)$
+      - metavariable-pattern:
+          metavariable: $OPT
+          pattern-regex: \bkCCOptionECBMode\b
+
+  - id: swift-cryptoswift-aes-mode
+    message: AES-$M
+    severity: INFO
+    languages: [swift]
+    patterns:
+      - pattern: 'AES(key: $K, blockMode: $M(...), ...)'
+      - metavariable-regex:
+          metavariable: $M
+          regex: ^(CBC|GCM|CTR|ECB|CFB|OFB|PCBC|CCM|OCB)$
+
+  - id: swift-cryptoswift-aes
+    message: AES
+    severity: INFO
+    languages: [swift]
+    patterns:
+      - pattern: 'AES(key: $K, ...)'
+      - pattern-not: 'AES(key: $K, blockMode: $M(...), ...)'
+
+  - id: swift-cryptoswift-stream
+    message: $C
+    severity: INFO
+    languages: [swift]
+    patterns:
+      - pattern: '$C(key: $K, ...)'
+      - metavariable-regex:
+          metavariable: $C
+          regex: ^(ChaCha20|XChaCha20|Blowfish|Rabbit)$
+
+  - id: swift-cryptoswift-aead
+    message: $M
+    severity: INFO
+    languages: [swift]
+    patterns:
+      - pattern: '$C.$F(...)'
+      - metavariable-regex:
+          metavariable: $C
+          regex: ^AEAD(?P<M>ChaCha20Poly1305|XChaCha20Poly1305)$
+
+  - id: swift-sodium-secretbox
+    message: XSalsa20-Poly1305
+    severity: INFO
+    languages: [swift]
+    pattern-either:
+      - pattern: '$S.secretBox.seal(...)'
+      - pattern: '$S.secretBox.open(...)'
+      - pattern: '$S.box.seal(...)'
+      - pattern: '$S.box.open(...)'
+
+  - id: swift-sodium-aead
+    message: $A
+    severity: INFO
+    languages: [swift]
+    patterns:
+      - pattern-either:
+          - pattern: '$S.aead.$A.$F(...)'
+          - pattern: '$S.secretStream.$A.$F(...)'
+      - metavariable-regex:
+          metavariable: $A
+          regex: ^(xchacha20poly1305ietf|xchacha20poly1305|aes256gcm|aegis128l|aegis256)$

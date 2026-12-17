@@ -72,13 +72,17 @@ def check_tests(root, opengrep):
                     continue
                 annotated |= {x.strip() for x in m.group(1).split(",")}
                 target = lines[n + 1] if n + 1 < len(lines) else ""
-                mark = re.search(r"\bmessage:\s*(.+?)\s*$", target)
+                mark = re.search(r".*\bmessage:\s*(.+?)\s*$", target)
                 if not mark:
                     errors.append(f"{t}:{n + 2}: no '// message:' marker. Fix: end the line with '// message: <expected message>' (comma between several).")
                 else:
                     wanted[(str(t.resolve()), n + 2)] = (set(ids), {x.strip() for x in mark.group(1).split(",")})
         for i in sorted(set(ids) - annotated):
             errors.append(f"{y}: rule {i} has no test. Fix: add a line that uses it, with '// ruleid: {i}' above it, in {y.stem}.<ext>.")
+    stems = {y.with_suffix("") for y in ids_of}
+    for t in sorted(root.rglob("*.*")):
+        if t.suffix not in (".yaml", ".yml") and t.with_suffix("") not in stems:
+            errors.append(f"{t}: test file with no rule file, so no test in it runs. Fix: add {t.stem}.yaml next to it.")
     if not opengrep:
         return errors + ["opengrep not on PATH: opengrep test and the message check did not run"]
     test = subprocess.run([opengrep, "test", str(root)], capture_output=True, text=True)

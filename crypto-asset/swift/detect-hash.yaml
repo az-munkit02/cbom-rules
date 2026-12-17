@@ -1,0 +1,84 @@
+rules:
+  - id: swift-hash-struct
+    message: $A
+    severity: INFO
+    languages: [swift]
+    patterns:
+      - pattern-either:
+          - pattern: '$H.hash(data: $D)'
+          - pattern: '$H()'
+      - metavariable-regex:
+          metavariable: $H
+          regex: ^(CryptoKit\.)?(Insecure\.)?(?P<A>SHA256|SHA384|SHA512|SHA1|MD5)$
+
+  - id: swift-commoncrypto-hash
+    message: $A
+    severity: INFO
+    languages: [swift]
+    patterns:
+      - pattern: '$F(...)'
+      - metavariable-regex:
+          metavariable: $F
+          regex: ^CC_(?P<A>MD5|SHA1|SHA224|SHA256|SHA384|SHA512)(_Init)?$
+
+  - id: swift-cryptoswift-sha2
+    message: $V
+    severity: INFO
+    languages: [swift]
+    patterns:
+      - pattern-either:
+          - pattern: 'SHA2(variant: .$V)'
+          - pattern: '$X.sha2(.$V)'
+      - metavariable-regex:
+          metavariable: $V
+          regex: ^sha(224|256|384|512)$
+
+  - id: swift-cryptoswift-sha3
+    message: SHA3-$N
+    severity: INFO
+    languages: [swift]
+    patterns:
+      - pattern-either:
+          - pattern: 'SHA3(variant: .$V)'
+          - pattern: '$X.sha3(.$V)'
+      - metavariable-regex:
+          metavariable: $V
+          regex: ^sha(?P<N>224|256|384|512)$
+
+  - id: swift-cryptoswift-keccak
+    message: $V
+    severity: INFO
+    languages: [swift]
+    patterns:
+      - pattern-either:
+          - pattern: 'SHA3(variant: .$V)'
+          - pattern: '$X.sha3(.$V)'
+      - metavariable-regex:
+          metavariable: $V
+          regex: ^keccak(224|256|384|512)$
+
+  - id: swift-cryptoswift-digest
+    message: $M
+    severity: INFO
+    languages: [swift]
+    patterns:
+      - pattern-either:
+          - pattern: '$X.$M()'
+          - pattern: 'Digest.$M($B)'
+      - metavariable-regex:
+          metavariable: $M
+          regex: ^(md5|sha1|sha224|sha256|sha384|sha512)$
+
+  - id: swift-sodium-generic-hash
+    message: BLAKE2b
+    severity: INFO
+    languages: [swift]
+    pattern-either:
+      - pattern: '$S.genericHash.hash(...)'
+      - pattern: '$S.genericHash.initStream(...)'
+
+  - id: swift-sodium-short-hash
+    message: SipHash-2-4
+    severity: INFO
+    languages: [swift]
+    pattern: '$S.shortHash.hash(...)'
