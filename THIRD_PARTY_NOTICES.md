@@ -7,6 +7,7 @@
 - crypto-imports.json copies the include and apis regexes from patterns.toml, then adds our own entries.
 - The library and symbol lists in crypto-asset/c/, cpp/, go/ and rust/ follow patterns.toml. The rules are our own opengrep rules.
 - fixtures/ holds our own test files. The cipherscope test fixtures are not in this repo.
+- third_party/cipherscope-patterns.toml is an unchanged copy of patterns.toml at commit 7d1852c8eb51d3b39c1502050145e5952b1d31e1 (sha256 af29f6fbdb215051ed6369fdc09572fa21a36aa0b9ee06e80da719a40e4cbec6). It is not used by the scan. cbom-extractor uses it to measure which cipherscope entries the rules cover.
 
 ```
 Copyright 2025 Isaac Elbaz
