@@ -1,0 +1,25 @@
+rules:
+  - id: crypto-js-cipher
+    message: $C
+    severity: INFO
+    languages: [javascript, typescript]
+    patterns:
+      - pattern-either:
+          - pattern: CryptoJS.$C.encrypt(...)
+          - pattern: CryptoJS.$C.decrypt(...)
+      - pattern-not: 'CryptoJS.$C.$OP($A, $B, {..., mode: CryptoJS.mode.$MODE, ...})'
+      - metavariable-regex:
+          metavariable: $C
+          regex: ^(AES|DES|TripleDES|RC4|RC4Drop|Rabbit|RabbitLegacy)$
+
+  - id: crypto-js-cipher-mode
+    message: $C-$MODE
+    severity: INFO
+    languages: [javascript, typescript]
+    patterns:
+      - pattern-either:
+          - pattern: 'CryptoJS.$C.encrypt($A, $B, {..., mode: CryptoJS.mode.$MODE, ...})'
+          - pattern: 'CryptoJS.$C.decrypt($A, $B, {..., mode: CryptoJS.mode.$MODE, ...})'
+      - metavariable-regex:
+          metavariable: $C
+          regex: ^(AES|DES|TripleDES)$

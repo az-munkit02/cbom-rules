@@ -1,0 +1,31 @@
+rules:
+  - id: crypto-js-hash
+    message: $F
+    severity: INFO
+    languages: [javascript, typescript]
+    patterns:
+      - pattern: CryptoJS.$F(...)
+      - pattern-not: 'CryptoJS.SHA3($M, {..., outputLength: $N, ...})'
+      - metavariable-regex:
+          metavariable: $F
+          regex: ^(MD5|SHA1|SHA224|SHA256|SHA384|SHA512|SHA3|RIPEMD160)$
+
+  - id: crypto-js-sha3-size
+    message: SHA3-$N
+    severity: INFO
+    languages: [javascript, typescript]
+    patterns:
+      - pattern: 'CryptoJS.SHA3($M, {..., outputLength: $N, ...})'
+      - metavariable-regex:
+          metavariable: $N
+          regex: ^(224|256|384|512)$
+
+  - id: crypto-js-hash-create
+    message: $H
+    severity: INFO
+    languages: [javascript, typescript]
+    patterns:
+      - pattern: CryptoJS.algo.$H.create(...)
+      - metavariable-regex:
+          metavariable: $H
+          regex: ^(MD5|SHA1|SHA224|SHA256|SHA384|SHA512|SHA3|RIPEMD160)$

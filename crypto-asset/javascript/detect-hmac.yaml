@@ -1,5 +1,5 @@
 rules:
-  - id: crypto-js-hmac
+  - id: node-crypto-hmac
     message: HMAC-$ALG
     severity: INFO
     languages: [javascript, typescript]
@@ -7,7 +7,7 @@ rules:
       - pattern: crypto.createHmac("$ALG", ...)
       - pattern: createHmac("$ALG", ...)
 
-  - id: crypto-js-hmac-variable-hash
+  - id: node-crypto-hmac-variable-hash
     message: HMAC
     severity: INFO
     languages: [javascript, typescript]
@@ -17,3 +17,19 @@ rules:
           - pattern: createHmac($A, ...)
       - pattern-not: crypto.createHmac("$S", ...)
       - pattern-not: createHmac("$S", ...)
+
+  - id: crypto-js-hmac
+    message: HMAC-$H
+    severity: INFO
+    languages: [javascript, typescript]
+    patterns:
+      - pattern: CryptoJS.$F(...)
+      - metavariable-regex:
+          metavariable: $F
+          regex: ^Hmac(?P<H>MD5|SHA1|SHA224|SHA256|SHA384|SHA512|SHA3|RIPEMD160)$
+
+  - id: crypto-js-hmac-create
+    message: HMAC-$H
+    severity: INFO
+    languages: [javascript, typescript]
+    pattern: CryptoJS.algo.HMAC.create(CryptoJS.algo.$H, ...)

@@ -10,6 +10,54 @@ rules:
           - pattern: $X.generateKeyPairSync("$T", ...)
           - pattern: generateKeyPair("$T", ...)
           - pattern: $X.generateKeyPair("$T", ...)
+      - pattern-not: '$F("ec", {..., namedCurve: "$C", ...}, ...)'
       - metavariable-regex:
           metavariable: $T
           regex: ^(ec|dsa|dh)$
+
+  - id: crypto-node-keypair-curve
+    message: EC-$C
+    severity: INFO
+    languages: [javascript, typescript]
+    pattern-either:
+      - pattern: 'generateKeyPairSync("ec", {..., namedCurve: "$C", ...})'
+      - pattern: '$X.generateKeyPairSync("ec", {..., namedCurve: "$C", ...})'
+      - pattern: 'generateKeyPair("ec", {..., namedCurve: "$C", ...}, ...)'
+      - pattern: '$X.generateKeyPair("ec", {..., namedCurve: "$C", ...}, ...)'
+
+  - id: crypto-node-keypair-size
+    message: $T-$N
+    severity: INFO
+    languages: [javascript, typescript]
+    patterns:
+      - pattern-either:
+          - pattern: 'generateKeyPairSync("$T", {..., modulusLength: $N, ...})'
+          - pattern: '$X.generateKeyPairSync("$T", {..., modulusLength: $N, ...})'
+          - pattern: 'generateKeyPair("$T", {..., modulusLength: $N, ...}, ...)'
+          - pattern: '$X.generateKeyPair("$T", {..., modulusLength: $N, ...}, ...)'
+      - metavariable-regex:
+          metavariable: $T
+          regex: ^rsa(-pss)?$
+      - metavariable-regex:
+          metavariable: $N
+          regex: ^\d+$
+
+  - id: crypto-js-module
+    message: $M
+    severity: INFO
+    languages: [javascript, typescript]
+    patterns:
+      - pattern-either:
+          - pattern-inside: |
+              $F = require("$P")
+              ...
+          - pattern-inside: |
+              import $F from "$P"
+              ...
+      - pattern-either:
+          - pattern: $F(...)
+          - pattern: $F.encrypt(...)
+          - pattern: $F.decrypt(...)
+      - metavariable-regex:
+          metavariable: $P
+          regex: ^crypto-js/(?P<M>md5|sha1|sha224|sha256|sha384|sha512|sha3|ripemd160|hmac-(md5|sha1|sha224|sha256|sha384|sha512|sha3|ripemd160)|aes|tripledes|des|rc4|rabbit|pbkdf2)$
