@@ -1,0 +1,10 @@
+rules:
+  - id: kotlin-krypto-hmac
+    message: HMAC-$H
+    severity: INFO
+    languages: [kotlin]
+    patterns:
+      - pattern: HMAC.$F(...)
+      - metavariable-regex:
+          metavariable: $F
+          regex: ^hmac(?P<H>SHA1|SHA256|SHA512|MD5)$

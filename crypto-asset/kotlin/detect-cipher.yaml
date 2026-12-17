@@ -1,0 +1,28 @@
+rules:
+  - id: kotlin-krypto-aes-mode
+    message: AES-$M
+    severity: INFO
+    languages: [kotlin]
+    patterns:
+      - pattern: AES.$F(...)
+      - metavariable-regex:
+          metavariable: $F
+          regex: ^(encrypt|decrypt)Aes(?P<M>Ecb|Cbc|Pcbc|Cfb|Ofb|Ctr)$
+
+  - id: kotlin-krypto-aes-cipher-mode
+    message: AES-$M
+    severity: INFO
+    languages: [kotlin]
+    patterns:
+      - pattern: AES($K)[CipherMode.$M, ...]
+      - metavariable-regex:
+          metavariable: $M
+          regex: ^(ECB|CBC|PCBC|CFB|OFB|CTR)$
+
+  - id: kotlin-krypto-aes
+    message: AES
+    severity: INFO
+    languages: [kotlin]
+    patterns:
+      - pattern: AES($K)
+      - pattern-not-inside: AES($K)[...]

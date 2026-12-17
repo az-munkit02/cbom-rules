@@ -1,0 +1,23 @@
+rules:
+  - id: kotlin-krypto-hash
+    message: $H
+    severity: INFO
+    languages: [kotlin]
+    patterns:
+      - pattern-either:
+          - pattern: $H.digest(...)
+          - pattern: $D.hash($H)
+          - pattern: $H()
+      - metavariable-regex:
+          metavariable: $H
+          regex: ^(MD4|MD5|SHA1|SHA256|SHA512|SHA3_224|SHA3_256|SHA3_384|SHA3_512)$
+
+  - id: kotlin-krypto-hash-extension
+    message: $M
+    severity: INFO
+    languages: [kotlin]
+    patterns:
+      - pattern: $D.$M()
+      - metavariable-regex:
+          metavariable: $M
+          regex: ^(md4|md5|sha1|sha256|sha512|sha3_224|sha3_256|sha3_384|sha3_512)$
