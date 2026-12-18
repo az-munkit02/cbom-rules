@@ -9,6 +9,7 @@ Read this file before you change a rule or the policy. Find your case. Change on
 | Policy: sources, status per family, dates, thresholds, strength tables | cbom-rules | `policy.json` |
 | Detection rules and their tests | cbom-rules | `crypto-asset/<language>/detect-*.yaml` and `detect-*.<ext>` |
 | Import list for name-only findings | cbom-rules | `crypto-imports.json` |
+| Algorithm of a library default per library version | cbom-rules | `library-defaults.json` |
 | Checks for rules, tests and `policy.json` | cbom-rules | `check-rules.py` |
 | Map from an asset name to a family (`FAMILIES`) | cbom-extractor | `scanner/src/cbom-scan.py` |
 | How the policy is applied (`assess()`, `strength_of()`) | cbom-extractor | `scanner/src/cbom-scan.py` |
@@ -112,7 +113,15 @@ Examples: `HKDF_SHA256` goes to SHA2. `X25519MLKEM768` goes to ML-KEM.
 1. Add the line to the test file with `// ok: <rule-id>` on the line above it.
 2. Make sure the test fails, then fix the rule.
 
-### C3. A known miss that you cannot fix now
+### C3. The algorithm is a library default that changes with the library version
+
+Example: crypto-js below 4.2.0 uses SHA1 with 1 iteration when `CryptoJS.PBKDF2` gets no hasher (GHSA-xwcq-pm8m-c4vf). 4.2.0 uses SHA256.
+
+1. Write a rule that finds the call with no algorithm argument. Its message names no algorithm, for example `PBKDF2`.
+2. Add the rule id to `library-defaults.json`: the npm package, and the versions as `below` X.Y.Z in rising order with a last entry `below: null`. Each entry has the `name` of the asset, and `advisory` (a GHSA id) when that version is affected. Give the `source`.
+3. The name must have a family in `FAMILIES`. `check-cbom-scan.py` fails if it has none.
+
+### C4. A known miss that you cannot fix now
 
 Put `// todoruleid: <rule-id>` on the line above the missed line. The test does not fail. Write the reason in `TODO.md` of cbom-extractor.
 

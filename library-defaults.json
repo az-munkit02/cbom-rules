@@ -1,0 +1,19 @@
+{
+  "_about": "A rule listed here finds a call that leaves the algorithm to the library default. The default depends on the library version. cbom-scan.py reads the version from the nearest lockfile (package-lock.json, npm-shrinkwrap.json, yarn.lock, pnpm-lock.yaml) or else from the package.json range, and uses the name and advisory of the first entry whose 'below' is above that version. With no version found, the rule message stays.",
+  "crypto-js-pbkdf2-default-hash": {
+    "ecosystem": "npm",
+    "package": "crypto-js",
+    "versions": [
+      {
+        "below": "4.2.0",
+        "name": "PBKDF2-SHA1",
+        "advisory": "GHSA-xwcq-pm8m-c4vf"
+      },
+      {
+        "below": null,
+        "name": "PBKDF2-SHA256"
+      }
+    ],
+    "source": "crypto-js package/pbkdf2.js cfg in 4.1.1 (SHA1, 1) and 4.2.0 (SHA256, 250000), read 2026-12-18; https://github.com/advisories/GHSA-xwcq-pm8m-c4vf"
+  }
+}

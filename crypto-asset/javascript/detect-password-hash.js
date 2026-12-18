@@ -20,4 +20,10 @@ function kdfs(password, salt, ikm, info, digest, iterations, keylen, done) {
   CryptoJS.PBKDF2(password, salt, { keySize: 256 / 32, iterations: 250000, hasher: CryptoJS.algo.SHA256 }); // message: PBKDF2-SHA256
   // ruleid: crypto-js-pbkdf2-default-hash
   CryptoJS.PBKDF2(password, salt, { keySize: 8 }); // message: PBKDF2
+  // ruleid: crypto-js-pbkdf2-default-hash
+  cryptoJs.PBKDF2(pass, salt, { keySize: 256 / 32, iterations: 4096 }); // message: PBKDF2
+  // ruleid: crypto-js-pbkdf2
+  cryptoJs.PBKDF2(pass, salt, { hasher: cryptoJs.algo.SHA512 }); // message: PBKDF2-SHA512
+  // ruleid: crypto-js-pbkdf2-variable-hash
+  CryptoJS.PBKDF2(input, salt, { keySize, hasher, iterations }); // message: PBKDF2
 }

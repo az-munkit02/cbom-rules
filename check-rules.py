@@ -141,6 +141,24 @@ def check_policy(path):
         errors += [f"policy.json timelines.{k}: status {x['status']!r} is not one of {sorted(STATUSES)}" for x in t["steps"] if x["status"] not in STATUSES]
     return errors
 
+def check_library_defaults(path, rule_ids):
+    """library-defaults.json: rule id -> library version ranges -> the algorithm that the library default gives."""
+    errors = []
+    for rule, v in {k: v for k, v in json.loads(path.read_text()).items() if not k.startswith("_")}.items():
+        where = f"library-defaults.json {rule}"
+        if rule not in rule_ids:
+            errors.append(f"{where}: no rule with this id in crypto-asset/. Fix: use the id of the rule that finds the call")
+        if v.get("ecosystem") != "npm" or not v.get("package") or not v.get("source"):
+            errors.append(f"{where}: needs ecosystem 'npm' (the only lockfiles cbom-scan.py reads), package and source")
+        below = [x.get("below") for x in v.get("versions", [])]
+        if not below or below[-1] is not None or not all(re.fullmatch(r"\d+\.\d+\.\d+", b or "") for b in below[:-1]) \
+                or below[:-1] != sorted(below[:-1], key=lambda b: tuple(map(int, b.split(".")))):
+            errors.append(f"{where}: versions need 'below' as X.Y.Z in rising order and a last entry with below null, got {below}")
+        errors += [f"{where}: version entry {x} needs a name" for x in v.get("versions", []) if not x.get("name")]
+        errors += [f"{where}: advisory {x['advisory']!r} is not a GHSA id" for x in v.get("versions", [])
+                   if "advisory" in x and not re.fullmatch(r"GHSA(-[23456789cfghjmpqrvwx]{4}){3}", x["advisory"])]
+    return errors
+
 if __name__ == "__main__":
     self_test()
     root = Path(__file__).parent / "crypto-asset"
@@ -151,5 +169,7 @@ if __name__ == "__main__":
         errors.append("opengrep --validate failed")
     errors += check_tests(root, opengrep)
     errors += check_policy(Path(__file__).parent / "policy.json")
-    print("\n".join(errors) or f"ok: {len(files)} rule files, tests, messages and policy.json pass")
+    rule_ids = {i for f in files for i in re.findall(r"(?m)^  - id: (\S+)", f.read_text())}
+    errors += check_library_defaults(Path(__file__).parent / "library-defaults.json", rule_ids)
+    print("\n".join(errors) or f"ok: {len(files)} rule files, tests, messages, policy.json and library-defaults.json pass")
     sys.exit(1 if errors else 0)
