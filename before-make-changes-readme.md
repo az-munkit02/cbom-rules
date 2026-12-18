@@ -4,6 +4,8 @@ Read this file before you change a rule or the policy. Find your case. Change on
 
 ## Where things are
 
+The cbom-extractor image holds no rules. `docker run` mounts this folder at `/opt/cbom/rules`, so a change here needs no new image build.
+
 | What | Repo | File |
 |---|---|---|
 | Policy: sources, status per family, dates, thresholds, strength tables | cbom-rules | `policy.json` |
