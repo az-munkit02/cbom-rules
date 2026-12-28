@@ -18,18 +18,18 @@ rules:
           metavariable: $F
           regex: (?i)^(md5|sha1|sha224|sha256|sha384|sha512|sha3_(224|256|384|512)|blake2b|blake2s)$
 
-  # PyJWT api_jws.py encode(): no algorithm argument means "HS256" (read 2026-12-15, jpadilla/pyjwt master).
+  # The algorithm is the library default: library-defaults.json names it, with its source.
   - id: python-pyjwt-default
-    message: HMAC-SHA256 (PyJWT default HS256)
+    message: HMAC
     severity: INFO
     languages: [python]
     pattern-either:
       - pattern: jwt.encode($P, $K)
       - pattern: jwt.encode(payload=$P, key=$K)
 
-  # itsdangerous signer.py: default_digest_method is SHA-1 with HMAC (read 2026-12-15, pallets/itsdangerous main).
+  # The algorithm is the library default: library-defaults.json names it, with its source.
   - id: python-itsdangerous-default
-    message: HMAC-SHA1 (itsdangerous default)
+    message: HMAC
     severity: INFO
     languages: [python]
     patterns:

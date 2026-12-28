@@ -1,0 +1,92 @@
+{
+  "_about": "A rule whose id ends in -default finds a call that leaves the algorithm to the library. Each entry names the algorithm of that default. With more than one version entry, cbom-scan.py reads the library version from the nearest lockfile (package-lock.json, npm-shrinkwrap.json, yarn.lock, pnpm-lock.yaml) or else from the package.json range, and uses the first entry whose 'below' is above that version. With no version found, the rule message stays. With one entry, the name applies to all versions.",
+  "crypto-js-pbkdf2-default": {
+    "function": "CryptoJS.PBKDF2(password, salt, options) with no hasher in options",
+    "ecosystem": "npm",
+    "package": "crypto-js",
+    "versions": [
+      {
+        "below": "4.2.0",
+        "name": "PBKDF2-SHA1",
+        "advisory": "GHSA-xwcq-pm8m-c4vf"
+      },
+      {
+        "below": null,
+        "name": "PBKDF2-SHA256"
+      }
+    ],
+    "source": "crypto-js npm packages 4.1.1 and 4.2.0, package/pbkdf2.js cfg: hasher SHA1 and 1 iteration in 4.1.1, SHA256 and 250000 iterations in 4.2.0. Read 2026-12-18. https://github.com/advisories/GHSA-xwcq-pm8m-c4vf"
+  },
+  "jsonwebtoken-sign-default": {
+    "function": "jwt.sign(payload, secret) or jwt.sign(payload, secret, options) with no algorithm in options",
+    "ecosystem": "npm",
+    "package": "jsonwebtoken",
+    "versions": [
+      {
+        "below": null,
+        "name": "HMAC-SHA256 (jsonwebtoken default HS256)"
+      }
+    ],
+    "source": "jsonwebtoken npm package 9.0.3, package/sign.js line 98: alg: options.algorithm || 'HS256'. Read 2026-12-18."
+  },
+  "python-pyjwt-default": {
+    "function": "jwt.encode(payload, key) with no algorithm",
+    "ecosystem": "pypi",
+    "package": "pyjwt",
+    "versions": [
+      {
+        "below": null,
+        "name": "HMAC-SHA256 (PyJWT default HS256)"
+      }
+    ],
+    "source": "PyJWT 2.15.1 wheel, jwt/api_jws.py lines 136 to 140: with no algorithm and a key that is not a PyJWK, the algorithm is HS256. Read 2026-12-18."
+  },
+  "python-itsdangerous-default": {
+    "function": "Signer, TimestampSigner, Serializer, TimedSerializer, URLSafeSerializer or URLSafeTimedSerializer with no digest_method and no signer_kwargs",
+    "ecosystem": "pypi",
+    "package": "itsdangerous",
+    "versions": [
+      {
+        "below": null,
+        "name": "HMAC-SHA1 (itsdangerous default)"
+      }
+    ],
+    "source": "itsdangerous 2.2.0 wheel, itsdangerous/signer.py line 54: default_digest_method is hashlib.sha1, and the default signer is HMAC. Read 2026-12-18."
+  },
+  "java-cipher-aes-default": {
+    "function": "Cipher.getInstance(\"AES\") with no mode and no padding",
+    "ecosystem": "jdk",
+    "package": "SunJCE",
+    "versions": [
+      {
+        "below": null,
+        "name": "AES-ECB-PKCS5Padding (SunJCE default)"
+      }
+    ],
+    "source": "Measured 2026-12-18 on OpenJDK 26.0.1 with the SunJCE provider: no IV, two equal 16-byte plaintext blocks give two equal ciphertext blocks, and 32 bytes give 48 bytes. Other JDK versions and providers not measured."
+  },
+  "python-argon2-default": {
+    "function": "argon2.PasswordHasher() with no type",
+    "ecosystem": "pypi",
+    "package": "argon2-cffi",
+    "versions": [
+      {
+        "below": null,
+        "name": "Argon2id (argon2-cffi default)"
+      }
+    ],
+    "source": "argon2-cffi 25.1.0 wheel, argon2/_password_hasher.py line 102: type: Type = Type.ID. Read 2026-12-18."
+  },
+  "swift-sodium-pwhash-default": {
+    "function": "sodium.pwHash.str(...) or sodium.pwHash.hash(...) with no alg",
+    "ecosystem": "swift",
+    "package": "swift-sodium",
+    "versions": [
+      {
+        "below": null,
+        "name": "Argon2id (libsodium default)"
+      }
+    ],
+    "source": "swift-sodium master, Sources/Sodium/PWHash.swift: hash() line 119 has alg: Alg = .Default, line 27 maps .Default to crypto_pwhash_alg_default(), and str() calls crypto_pwhash_str. libsodium master: crypto_pwhash.h line 25 defines crypto_pwhash_ALG_DEFAULT as crypto_pwhash_ALG_ARGON2ID13, and crypto_pwhash.c lines 148 to 154 make crypto_pwhash_str call crypto_pwhash_argon2id_str. Read 2026-12-18."
+  }
+}

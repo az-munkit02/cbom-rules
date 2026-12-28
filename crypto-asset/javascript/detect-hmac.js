@@ -1,5 +1,17 @@
 const crypto = require("crypto");
 const CryptoJS = require("crypto-js");
+const jwt = require("jsonwebtoken");
+
+// ruleid: jsonwebtoken-sign-default
+jwt.sign(payload, secret); // message: HMAC
+// ruleid: jsonwebtoken-sign-default
+jwt.sign({ key, type: "upload" }, secret, { expiresIn: 3600 }); // message: HMAC
+// ok: jsonwebtoken-sign-default
+jwt.sign(payload, privateKey, { expiresIn: "6h", algorithm: "RS256" });
+// ok: jsonwebtoken-sign-default
+jwt.sign(payload, secret, options);
+// ok: jsonwebtoken-sign-default
+signer.sign(payload, secret);
 
 // ruleid: node-crypto-hmac
 crypto.createHmac("sha256", key); // message: HMAC-sha256
