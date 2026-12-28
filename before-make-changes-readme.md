@@ -113,13 +113,15 @@ Examples: `HKDF_SHA256` goes to SHA2. `X25519MLKEM768` goes to ML-KEM.
 1. Add the line to the test file with `// ok: <rule-id>` on the line above it.
 2. Make sure the test fails, then fix the rule.
 
-### C3. The algorithm is a library default that changes with the library version
+### C3. The code leaves the algorithm to a library default
 
-Example: crypto-js below 4.2.0 uses SHA1 with 1 iteration when `CryptoJS.PBKDF2` gets no hasher (GHSA-xwcq-pm8m-c4vf). 4.2.0 uses SHA256.
+Examples: `jwt.sign(payload, secret)` with no `algorithm` uses HS256. Java `Cipher.getInstance("AES")` uses ECB. crypto-js below 4.2.0 uses SHA1 with 1 iteration when `CryptoJS.PBKDF2` gets no hasher (GHSA-xwcq-pm8m-c4vf), and 4.2.0 uses SHA256.
 
-1. Write a rule that finds the call with no algorithm argument. Its message names no algorithm, for example `PBKDF2`.
-2. Add the rule id to `library-defaults.json`: the npm package, and the versions as `below` X.Y.Z in rising order with a last entry `below: null`. Each entry has the `name` of the asset, and `advisory` (a GHSA id) when that version is affected. Give the `source`.
-3. The name must have a family in `FAMILIES`. `check-cbom-scan.py` fails if it has none.
+1. Read the default in the library code or measure it. Write down the version and the date. Do not take it from memory.
+2. Write a rule that finds the call with no algorithm argument. Its id ends in `-default`. Its message names only the family, for example `HMAC` or `PBKDF2`. Add `// ok:` tests for the call with the algorithm set.
+3. Add the rule id to `library-defaults.json`: `function` (the call), `ecosystem`, `package`, `versions` and `source`. Each version entry has the `name` of the asset, and `advisory` (a GHSA id) when that version is affected.
+4. If the default is the same in all versions, give one entry with `below: null`. If it changed, list the versions as `below` X.Y.Z in rising order, with a last entry `below: null`. cbom-scan.py reads versions from npm lockfiles only.
+5. The name must have a family in `FAMILIES`. `check-cbom-scan.py` fails if it has none. `check-rules.py` fails if a rule id ends in `-default` and has no entry, or the reverse.
 
 ### C4. A known miss that you cannot fix now
 

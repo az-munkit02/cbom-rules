@@ -3,7 +3,7 @@ package main
 func kmsUse() {
 	// ruleid: crypto-aws-kms
 	_ = &kms.CreateKeyInput{KeySpec: types.KeySpecEccNistP256} // message: EccNistP256
-	// ruleid: crypto-aws-kms-symmetric-default
+	// ruleid: crypto-aws-kms-symmetric
 	_ = &kms.EncryptInput{EncryptionAlgorithm: types.EncryptionAlgorithmSpecSymmetricDefault} // message: AES-256-GCM (AWS KMS SYMMETRIC_DEFAULT)
 	// ruleid: crypto-gcp-kms
 	_ = kmspb.CryptoKeyVersion_EC_SIGN_P384_SHA384 // message: EC_SIGN_P384_SHA384

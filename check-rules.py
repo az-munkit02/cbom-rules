@@ -142,18 +142,24 @@ def check_policy(path):
     return errors
 
 def check_library_defaults(path, rule_ids):
-    """library-defaults.json: rule id -> library version ranges -> the algorithm that the library default gives."""
-    errors = []
-    for rule, v in {k: v for k, v in json.loads(path.read_text()).items() if not k.startswith("_")}.items():
+    """library-defaults.json: a rule whose id ends in -default finds a call that leaves the algorithm to the library.
+    Its entry names the algorithm of that default, per library version, with the source."""
+    entries = {k: v for k, v in json.loads(path.read_text()).items() if not k.startswith("_")}
+    defaults = {i for i in rule_ids if i.endswith("-default")}
+    errors = [f"library-defaults.json has no entry for rule {i}. Fix: add the function, the package, the default algorithm and its source"
+              for i in sorted(defaults - set(entries))]
+    for rule, v in entries.items():
         where = f"library-defaults.json {rule}"
-        if rule not in rule_ids:
-            errors.append(f"{where}: no rule with this id in crypto-asset/. Fix: use the id of the rule that finds the call")
-        if v.get("ecosystem") != "npm" or not v.get("package") or not v.get("source"):
-            errors.append(f"{where}: needs ecosystem 'npm' (the only lockfiles cbom-scan.py reads), package and source")
+        if rule not in defaults:
+            errors.append(f"{where}: no rule with this id that ends in -default. Fix: name the rule that finds the call <name>-default, and use that id here")
+        if not all(isinstance(v.get(k), str) and v[k] for k in ("function", "ecosystem", "package", "source")):
+            errors.append(f"{where}: needs function, ecosystem, package and source (where the default was read, with the version and date)")
         below = [x.get("below") for x in v.get("versions", [])]
         if not below or below[-1] is not None or not all(re.fullmatch(r"\d+\.\d+\.\d+", b or "") for b in below[:-1]) \
                 or below[:-1] != sorted(below[:-1], key=lambda b: tuple(map(int, b.split(".")))):
             errors.append(f"{where}: versions need 'below' as X.Y.Z in rising order and a last entry with below null, got {below}")
+        if len(below) > 1 and v.get("ecosystem") != "npm":
+            errors.append(f"{where}: cbom-scan.py reads versions from npm lockfiles only. Fix: one entry with below null, or add the lockfile reader first")
         errors += [f"{where}: version entry {x} needs a name" for x in v.get("versions", []) if not x.get("name")]
         errors += [f"{where}: advisory {x['advisory']!r} is not a GHSA id" for x in v.get("versions", [])
                    if "advisory" in x and not re.fullmatch(r"GHSA(-[23456789cfghjmpqrvwx]{4}){3}", x["advisory"])]

@@ -17,7 +17,7 @@ def kdf_use(pw, salt, name):
     # ruleid: python-bcrypt
     bcrypt.hashpw(pw, bcrypt.gensalt(rounds=12))  # message: bcrypt
     # ruleid: python-argon2-default
-    PasswordHasher()  # message: Argon2id
+    PasswordHasher()  # message: Argon2
     # ruleid: python-argon2-type
     PasswordHasher(type=Type.I)  # message: Argon2I
     # ruleid: django-make-password

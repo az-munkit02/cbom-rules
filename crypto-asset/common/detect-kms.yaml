@@ -15,7 +15,7 @@ rules:
       - pattern-regex: \b(?:types|kms)\.(?:KeySpec|DataKeySpec|DataKeyPairSpec|CustomerMasterKeySpec|SigningAlgorithmSpec|EncryptionAlgorithmSpec|MacAlgorithmSpec)(?P<ALG>(?!SymmetricDefault)[A-Z]\w+)
 
   # botocore KeySpec doc: SYMMETRIC_DEFAULT is a 256-bit AES-GCM key, except in China Regions (128-bit SM4).
-  - id: crypto-aws-kms-symmetric-default
+  - id: crypto-aws-kms-symmetric
     message: AES-256-GCM (AWS KMS SYMMETRIC_DEFAULT)
     severity: INFO
     metadata: {executed_by: aws-kms}

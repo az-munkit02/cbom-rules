@@ -25,3 +25,10 @@ rules:
       - metavariable-regex:
           metavariable: $A
           regex: ^((HS|RS|ES|PS)(256|384|512)|(HMAC|RSA|ECDSA)(256|384|512)|EdDSA)$
+
+  # The algorithm is the library default: library-defaults.json names it, with its source.
+  - id: java-cipher-aes-default
+    message: AES
+    severity: INFO
+    languages: [java, kotlin]
+    pattern: Cipher.getInstance("AES")

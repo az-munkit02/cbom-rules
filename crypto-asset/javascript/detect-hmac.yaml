@@ -33,3 +33,24 @@ rules:
     severity: INFO
     languages: [javascript, typescript]
     pattern: CryptoJS.algo.HMAC.create(CryptoJS.algo.$H, ...)
+
+  # The algorithm is the library default: library-defaults.json names it, with its source.
+  - id: jsonwebtoken-sign-default
+    message: HMAC
+    severity: INFO
+    languages: [javascript, typescript]
+    patterns:
+      - pattern-either:
+          - pattern-inside: |
+              $J = require("jsonwebtoken");
+              ...
+          - pattern-inside: |
+              import $J from "jsonwebtoken";
+              ...
+          - pattern-inside: |
+              import * as $J from "jsonwebtoken";
+              ...
+      - pattern-either:
+          - pattern: $J.sign($P, $K)
+          - pattern: '$J.sign($P, $K, {...}, ...)'
+      - pattern-not: '$J.sign($P, $K, {..., algorithm: $A, ...}, ...)'
