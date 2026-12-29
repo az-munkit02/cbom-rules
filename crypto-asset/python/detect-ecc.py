@@ -1,3 +1,4 @@
+import nacl.public
 import nacl.signing
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec, ed448, ed25519, x448, x25519
@@ -27,3 +28,21 @@ def ecc_use(curve, curve_name, peer):
     x25519.X25519PrivateKey.generate()  # message: X25519
     # ruleid: python-x448
     x448.X448PrivateKey.generate()  # message: X448
+
+    # ruleid: python-x25519
+    nacl.public.PrivateKey.generate()  # message: X25519
+    # ruleid: python-x25519
+    nacl.public.PublicKey(peer)  # message: X25519
+
+
+def ec_numbers_use(x, y, crv, curve_map, expected_curve, d, pub_numbers):
+    # ruleid: python-ec-keygen-variable-curve
+    return ec.EllipticCurvePublicNumbers(x, y, curve_map[crv])  # message: EC
+    # ruleid: python-ec-keygen-variable-curve
+    pn = ec.EllipticCurvePublicNumbers(x, y, expected_curve)  # message: EC
+    # ruleid: python-ec-keygen-variable-curve
+    priv_numbers = ec.EllipticCurvePrivateNumbers(  # message: EC
+        private_value=d, public_numbers=pub_numbers
+    )
+    # ruleid: python-ec-curve
+    ec.EllipticCurvePublicNumbers(x, y, ec.SECP256K1())  # message: SECP256K1

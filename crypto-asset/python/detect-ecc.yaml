@@ -58,6 +58,7 @@ rules:
       - pattern: cryptography.hazmat.primitives.asymmetric.x25519.$C.$M(...)
       - pattern: nacl.public.PrivateKey(...)
       - pattern: nacl.public.PrivateKey.$M(...)
+      - pattern: nacl.public.PublicKey(...)
       - pattern: nacl.public.Box(...)
       - pattern: nacl.public.SealedBox(...)
 
@@ -76,6 +77,10 @@ rules:
           - pattern: cryptography.hazmat.primitives.asymmetric.ec.generate_private_key(...)
           - pattern: Crypto.PublicKey.ECC.generate(...)
           - pattern: Cryptodome.PublicKey.ECC.generate(...)
+          - pattern: cryptography.hazmat.primitives.asymmetric.ec.EllipticCurvePublicNumbers(...)
+          - pattern: cryptography.hazmat.primitives.asymmetric.ec.EllipticCurvePrivateNumbers(...)
+      - pattern-not: cryptography.hazmat.primitives.asymmetric.ec.EllipticCurvePublicNumbers($X, $Y, cryptography.hazmat.primitives.asymmetric.ec.$C(...))
+      - pattern-not: cryptography.hazmat.primitives.asymmetric.ec.EllipticCurvePublicNumbers(..., curve=cryptography.hazmat.primitives.asymmetric.ec.$C(...), ...)
       - pattern-not: cryptography.hazmat.primitives.asymmetric.ec.generate_private_key(cryptography.hazmat.primitives.asymmetric.ec.$C(...), ...)
       - pattern-not: cryptography.hazmat.primitives.asymmetric.ec.generate_private_key(curve=cryptography.hazmat.primitives.asymmetric.ec.$C(...), ...)
       - pattern-not: Crypto.PublicKey.ECC.generate(..., curve="$C", ...)

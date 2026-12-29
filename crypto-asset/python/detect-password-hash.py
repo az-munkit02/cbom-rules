@@ -1,3 +1,8 @@
+from cryptography.hazmat.primitives.kdf.concatkdf import ConcatKDFHash
+from cryptography.hazmat.primitives.kdf.hkdf import HKDF, HKDFExpand
+from cryptography.hazmat.primitives.kdf.kbkdf import KBKDFCMAC, KBKDFHMAC
+from cryptography.hazmat.primitives.kdf.scrypt import Scrypt
+from cryptography.hazmat.primitives.kdf.x963kdf import X963KDF
 import hashlib
 
 import bcrypt
@@ -26,3 +31,20 @@ def kdf_use(pw, salt, name):
 
 # ruleid: django-password-hashers
 PASSWORD_HASHERS = ["django.contrib.auth.hashers.Argon2PasswordHasher", "x"]  # message: django.contrib.auth.hashers.Argon2PasswordHasher
+
+
+def pyca_kdf_use(salt, info, ctx):
+    # ruleid: python-pyca-kdf
+    Scrypt(salt=salt, length=32, n=2**14, r=8, p=1)  # message: Scrypt
+    # ruleid: python-pyca-kdf
+    HKDF(algorithm=hashes.SHA256(), length=32, salt=salt, info=info)  # message: HKDF
+    # ruleid: python-pyca-kdf
+    HKDFExpand(algorithm=hashes.SHA256(), length=32, info=info)  # message: HKDFExpand
+    # ruleid: python-pyca-kdf
+    KBKDFHMAC(algorithm=hashes.SHA256(), mode=ctx.mode, length=32, rlen=4, llen=4, location=ctx.location, label=b"l", context=b"c", fixed=None)  # message: KBKDFHMAC
+    # ruleid: python-pyca-kdf
+    KBKDFCMAC(algorithm=algorithms.AES, mode=ctx.mode, length=32, rlen=4, llen=4, location=ctx.location, label=b"l", context=b"c", fixed=None)  # message: KBKDFCMAC
+    # ruleid: python-pyca-kdf
+    X963KDF(algorithm=hashes.SHA256(), length=32, sharedinfo=info)  # message: X963KDF
+    # ruleid: python-pyca-kdf
+    ConcatKDFHash(algorithm=hashes.SHA256(), length=32, otherinfo=info)  # message: ConcatKDFHash

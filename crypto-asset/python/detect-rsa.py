@@ -1,3 +1,4 @@
+from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import padding, rsa
 from Crypto.PublicKey import RSA
 from Crypto.Signature import pss
@@ -20,3 +21,20 @@ def rsa_use(bits, key, h):
     pss.new(key)  # message: RSA-PSS
     # ruleid: python-rsa-pkcs1v15
     padding.PKCS1v15()  # message: RSA-PKCS1v15
+    # ruleid: python-rsa-pss
+    padding.PSS(mgf=padding.MGF1(hashes.SHA256()), salt_length=padding.PSS.MAX_LENGTH)  # message: RSA-PSS
+
+
+def rsa_numbers_use(jwk, p, q, d, dp, dq, qi, pub_numbers):
+    # ruleid: python-rsa
+    key = rsa.RSAPublicNumbers(int.from_bytes(_b64(jwk["e"]), "big"), int.from_bytes(_b64(jwk["n"]), "big")).public_key()  # message: RSA
+    # ruleid: python-rsa
+    priv_numbers = rsa.RSAPrivateNumbers(  # message: RSA
+        p=p,
+        q=q,
+        d=d,
+        dmp1=dp,
+        dmq1=dq,
+        iqmp=qi,
+        public_numbers=pub_numbers,
+    )

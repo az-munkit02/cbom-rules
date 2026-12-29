@@ -7,3 +7,4 @@ rules:
     pattern-either:
       - pattern: cryptography.fernet.Fernet(...)
       - pattern: cryptography.fernet.MultiFernet(...)
+      - pattern: cryptography.fernet.Fernet.generate_key()

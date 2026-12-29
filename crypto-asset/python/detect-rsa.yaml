@@ -31,6 +31,8 @@ rules:
           - pattern: rsa.newkeys(...)
           - pattern: paramiko.RSAKey(...)
           - pattern: paramiko.RSAKey.$M(...)
+          - pattern: cryptography.hazmat.primitives.asymmetric.rsa.RSAPublicNumbers(...)
+          - pattern: cryptography.hazmat.primitives.asymmetric.rsa.RSAPrivateNumbers(...)
       - pattern-not: cryptography.hazmat.primitives.asymmetric.rsa.generate_private_key(..., key_size=$N, ...)
       - pattern-not: cryptography.hazmat.primitives.asymmetric.rsa.generate_private_key($E, $N, ...)
       - pattern-not: Crypto.PublicKey.RSA.generate($N, ...)
