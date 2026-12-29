@@ -58,6 +58,7 @@ rules:
       - pattern: cryptography.hazmat.primitives.asymmetric.x25519.$C.$M(...)
       - pattern: nacl.public.PrivateKey(...)
       - pattern: nacl.public.PrivateKey.$M(...)
+      - pattern: nacl.public.PublicKey(...)
       - pattern: nacl.public.Box(...)
       - pattern: nacl.public.SealedBox(...)
 
