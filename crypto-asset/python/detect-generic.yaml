@@ -82,7 +82,9 @@ rules:
     severity: INFO
     languages: [python]
     patterns:
-      - pattern: $C(...)
+      - pattern-either:
+          - pattern: $C(...)
+          - pattern: $C.generate_key(...)
       - metavariable-regex:
           metavariable: $C
           regex: ^(AESGCM|AESCCM|AESSIV|AESOCB3|AESGCMSIV|ChaCha20Poly1305)$
@@ -124,3 +126,138 @@ rules:
     pattern-either:
       - pattern: oqs.KeyEncapsulation("$N", ...)
       - pattern: oqs.Signature("$N", ...)
+
+  # PyNaCl low level API: nacl/bindings/__init__.py (read 2026-12-29). Box is X25519 with XSalsa20-Poly1305 (libsodium-doc).
+
+  - id: python-nacl-bindings-xchacha20poly1305
+    message: XChaCha20-Poly1305
+    severity: INFO
+    languages: [python]
+    patterns:
+      - pattern: nacl.bindings.$F(...)
+      - metavariable-regex:
+          metavariable: $F
+          regex: ^crypto_(aead_xchacha20poly1305_ietf|secretstream_xchacha20poly1305)_\w+$
+
+  - id: python-nacl-bindings-chacha20poly1305
+    message: ChaCha20-Poly1305
+    severity: INFO
+    languages: [python]
+    patterns:
+      - pattern: nacl.bindings.$F(...)
+      - metavariable-regex:
+          metavariable: $F
+          regex: ^crypto_aead_chacha20poly1305(_ietf)?_\w+$
+
+  - id: python-nacl-bindings-aes256gcm
+    message: AES-256-GCM
+    severity: INFO
+    languages: [python]
+    patterns:
+      - pattern: nacl.bindings.$F(...)
+      - metavariable-regex:
+          metavariable: $F
+          regex: ^crypto_aead_aes256gcm_\w+$
+
+  - id: python-nacl-bindings-aegis128l
+    message: AEGIS-128L
+    severity: INFO
+    languages: [python]
+    patterns:
+      - pattern: nacl.bindings.$F(...)
+      - metavariable-regex:
+          metavariable: $F
+          regex: ^crypto_aead_aegis128l_\w+$
+
+  - id: python-nacl-bindings-aegis256
+    message: AEGIS-256
+    severity: INFO
+    languages: [python]
+    patterns:
+      - pattern: nacl.bindings.$F(...)
+      - metavariable-regex:
+          metavariable: $F
+          regex: ^crypto_aead_aegis256_\w+$
+
+  - id: python-nacl-bindings-xsalsa20
+    message: XSalsa20-Poly1305
+    severity: INFO
+    languages: [python]
+    patterns:
+      - pattern: nacl.bindings.$F(...)
+      - metavariable-regex:
+          metavariable: $F
+          regex: ^crypto_(box|secretbox)(_(?!(seed_)?keypair$)\w+)?$
+
+  - id: python-nacl-bindings-x25519
+    message: X25519
+    severity: INFO
+    languages: [python]
+    patterns:
+      - pattern: nacl.bindings.$F(...)
+      - metavariable-regex:
+          metavariable: $F
+          regex: ^crypto_(box_(seed_)?keypair|kx_\w+|scalarmult(_base)?)$
+
+  - id: python-nacl-bindings-ed25519
+    message: Ed25519
+    severity: INFO
+    languages: [python]
+    patterns:
+      - pattern: nacl.bindings.$F(...)
+      - metavariable-regex:
+          metavariable: $F
+          regex: ^crypto_(sign|core_ed25519|scalarmult_ed25519)(_\w+)?$
+
+  - id: python-nacl-bindings-blake2b
+    message: BLAKE2b
+    severity: INFO
+    languages: [python]
+    patterns:
+      - pattern: nacl.bindings.$F(...)
+      - metavariable-regex:
+          metavariable: $F
+          regex: ^crypto_generichash(_\w+)?$
+
+  - id: python-nacl-bindings-sha
+    message: SHA-$N
+    severity: INFO
+    languages: [python]
+    patterns:
+      - pattern: nacl.bindings.$F(...)
+      - metavariable-regex:
+          metavariable: $F
+          regex: ^crypto_hash_sha(?P<N>256|512)(_\w+)?$
+
+  # pyca keywrap.py: AES key wrap (RFC 3394) and with padding (RFC 5649), read 2026-12-29.
+  - id: python-pyca-keywrap
+    message: AES-KW
+    severity: INFO
+    languages: [python]
+    pattern-either:
+      - pattern: cryptography.hazmat.primitives.keywrap.aes_key_wrap(...)
+      - pattern: cryptography.hazmat.primitives.keywrap.aes_key_unwrap(...)
+
+  - id: python-pyca-keywrap-padding
+    message: AES-KWP
+    severity: INFO
+    languages: [python]
+    pattern-either:
+      - pattern: cryptography.hazmat.primitives.keywrap.aes_key_wrap_with_padding(...)
+      - pattern: cryptography.hazmat.primitives.keywrap.aes_key_unwrap_with_padding(...)
+
+  # A hash constructor passed as a value (asyncio.to_thread(hashlib.sha256, d), return hashlib.sha384). python-hmac reports the hash inside hmac calls.
+  # After from hashlib import sha256, opengrep also resolves an assigned name sha256 (a pydantic field in swarmauri contracts.py) to hashlib.sha256.
+  - id: python-hashlib-reference
+    message: $F
+    severity: INFO
+    languages: [python]
+    patterns:
+      - pattern: hashlib.$F
+      - pattern-not-inside: hashlib.$F(...)
+      - pattern-not-inside: hmac.$H(...)
+      - pattern-not-inside: "hashlib.$F: $T = $V"
+      - pattern-not-inside: hashlib.$F = $V
+      - metavariable-regex:
+          metavariable: $F
+          regex: ^(md5|sha1|sha224|sha256|sha384|sha512|sha3_(224|256|384|512)|blake2b|blake2s)$

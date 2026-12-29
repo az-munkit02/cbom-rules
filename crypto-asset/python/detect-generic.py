@@ -1,3 +1,15 @@
+from nacl import bindings
+from nacl.bindings import (
+    crypto_secretstream_xchacha20poly1305_state as Stream,
+    crypto_secretstream_xchacha20poly1305_init_push as stream_writer,
+    crypto_secretstream_xchacha20poly1305_init_pull as stream_reader,
+    crypto_secretstream_xchacha20poly1305_push as push,
+    crypto_secretstream_xchacha20poly1305_pull as pull,
+    crypto_secretstream_xchacha20poly1305_HEADERBYTES as HEADER,
+)
+from cryptography.hazmat.primitives.keywrap import aes_key_wrap, aes_key_unwrap
+from cryptography.hazmat.primitives import keywrap
+from hashlib import sha512
 from cryptography.hazmat.decrepit.ciphers import algorithms as decrepit_algorithms
 from cryptography.hazmat.primitives.ciphers import Cipher as _Cipher, algorithms as _algorithms, modes as _modes
 import tink
@@ -208,3 +220,89 @@ def pyca_alias_use(key, iv):
     Cipher(decrepit_algorithms.TripleDES(key), modes.CBC(iv))  # message: TripleDES-CBC
     # ruleid: python-pyca-cipher
     decrepit_algorithms.Blowfish(key)  # message: Blowfish
+
+
+def nacl_bindings_use(self, key, source, out, encoded, ciphertext, header, full_nonce, nonce, pk, sk, msg, cipher_b64, nonce_b64):
+    # ruleid: python-nacl-bindings-xchacha20poly1305
+    state = Stream()  # message: XChaCha20-Poly1305
+    # ruleid: python-nacl-bindings-xchacha20poly1305
+    out.write(STREAM + stream_writer(state, self._key(key)))  # message: XChaCha20-Poly1305
+    # ruleid: python-nacl-bindings-xchacha20poly1305
+    header = push(state, encoded, STREAM)  # message: XChaCha20-Poly1305
+    # ruleid: python-nacl-bindings-xchacha20poly1305
+    stream_reader(state, source.read(HEADER), self._key(key))  # message: XChaCha20-Poly1305
+    # ruleid: python-nacl-bindings-xchacha20poly1305
+    raw, tag = pull(state, source.read(size), STREAM)  # message: XChaCha20-Poly1305
+    # ruleid: python-nacl-bindings-xchacha20poly1305
+    return bindings.crypto_aead_xchacha20poly1305_ietf_decrypt(ciphertext, header, full_nonce, self.key)  # message: XChaCha20-Poly1305
+    # ruleid: python-nacl-bindings-chacha20poly1305
+    bindings.crypto_aead_chacha20poly1305_ietf_encrypt(msg, header, nonce, key)  # message: ChaCha20-Poly1305
+    # ruleid: python-nacl-bindings-aes256gcm
+    bindings.crypto_aead_aes256gcm_encrypt(msg, header, nonce, key)  # message: AES-256-GCM
+    # ruleid: python-nacl-bindings-aegis128l
+    bindings.crypto_aead_aegis128l_encrypt(msg, header, nonce, key)  # message: AEGIS-128L
+    # ruleid: python-nacl-bindings-aegis256
+    bindings.crypto_aead_aegis256_decrypt(msg, header, nonce, key)  # message: AEGIS-256
+    # ruleid: python-nacl-bindings-xsalsa20
+    bindings.crypto_secretbox_easy(msg, nonce, key)  # message: XSalsa20-Poly1305
+    # ruleid: python-nacl-bindings-xsalsa20
+    bindings.crypto_box_seal(msg, pk)  # message: XSalsa20-Poly1305
+    # ruleid: python-nacl-bindings-x25519
+    pk, sk = bindings.crypto_box_keypair()  # message: X25519
+    # ruleid: python-nacl-bindings-x25519
+    bindings.crypto_scalarmult_base(sk)  # message: X25519
+    # ruleid: python-nacl-bindings-ed25519
+    bindings.crypto_sign_keypair()  # message: Ed25519
+    # ruleid: python-nacl-bindings-ed25519
+    bindings.crypto_scalarmult_ed25519_base(sk)  # message: Ed25519
+    # ruleid: python-nacl-bindings-blake2b
+    bindings.crypto_generichash_blake2b_salt_personal(msg)  # message: BLAKE2b
+    # ruleid: python-nacl-bindings-sha
+    bindings.crypto_hash_sha256(msg)  # message: SHA-256
+    # ok: python-nacl-bindings-xchacha20poly1305
+    bindings.crypto_secretstream_xchacha20poly1305_ABYTES
+
+
+def nacl_bindings_local_import(cipher_b64, nonce_b64, key):
+    from nacl.bindings import crypto_secretbox_open
+    # ruleid: python-nacl-bindings-xsalsa20
+    return crypto_secretbox_open(b64decode(cipher_b64), b64decode(nonce_b64), key)  # message: XSalsa20-Poly1305
+
+
+def pyca_keywrap_use(kek_bytes, dek, wrapped_key):
+    # ruleid: python-pyca-keywrap
+    wrapped_key = aes_key_wrap(kek_bytes, dek)  # message: AES-KW
+    # ruleid: python-pyca-keywrap
+    return aes_key_unwrap(kek_bytes, wrapped_key)  # message: AES-KW
+    # ruleid: python-pyca-keywrap-padding
+    keywrap.aes_key_wrap_with_padding(kek_bytes, dek)  # message: AES-KWP
+
+
+def pyca_aead_generate_key():
+    # ruleid: python-pyca-aead
+    dek = AESGCM.generate_key(bit_length=256)  # message: AESGCM
+
+
+async def hashlib_reference_use(data, key, name):
+    # ruleid: python-hashlib-reference
+    if (await asyncio.to_thread(hashlib.sha256, data)).hexdigest() == key:  # message: sha256
+        pass
+    if name == "sha384":
+        # ruleid: python-hashlib-reference
+        return hashlib.sha384  # message: sha384
+    # ruleid: python-hashlib-reference
+    return sha512  # message: sha512
+    # ok: python-hashlib-reference
+    hashlib.new(name)
+
+
+class ReviewContract(BaseModel):
+    # ok: python-hashlib-reference
+    sha512: str = Field(pattern="^[0-9a-f]{64}$")
+
+
+def hashlib_reference_assign(compute):
+    # ok: python-hashlib-reference
+    sha512 = compute()
+    # ruleid: python-hashlib-reference
+    HASH: Callable = hashlib.sha384  # message: sha384

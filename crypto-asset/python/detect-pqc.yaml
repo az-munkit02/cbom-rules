@@ -1,0 +1,21 @@
+rules:
+  # pyca asymmetric/mlkem.py and mldsa.py (cryptography main 52.0.0-dev1, read 2026-12-29).
+  - id: python-pyca-mlkem
+    message: ML-KEM-$N
+    severity: INFO
+    languages: [python]
+    patterns:
+      - pattern: cryptography.hazmat.primitives.asymmetric.mlkem.$C.$M(...)
+      - metavariable-regex:
+          metavariable: $C
+          regex: ^MLKEM(?P<N>768|1024)(PrivateKey|PublicKey)$
+
+  - id: python-pyca-mldsa
+    message: ML-DSA-$N
+    severity: INFO
+    languages: [python]
+    patterns:
+      - pattern: cryptography.hazmat.primitives.asymmetric.mldsa.$C.$M(...)
+      - metavariable-regex:
+          metavariable: $C
+          regex: ^MLDSA(?P<N>44|65|87)(PrivateKey|PublicKey)$
