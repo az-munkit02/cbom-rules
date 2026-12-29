@@ -151,7 +151,7 @@ Run the commands from the root of cbom-extractor.
    python3 scanner/src/regress.py output/<new folder> --base output/<last folder>
    ```
 
-   It exits 1 if a target lost a finding (file, line and family). Fix the rule, or explain each lost finding. It uses the opengrep and cipherscope that are on PATH. If cipherscope is not installed, the scan records "not installed" and continues. Compare only two runs made with the same tools. Score the corpus with `python3 scanner/src/score-corpus.py <corpus> <cbom-result.json> <root>` and compare with the last score.
+   It exits 1 if a target lost a finding (file, line and family). Fix the rule, or explain each lost finding. It scans in the `cbom-extractor:dev` image with `cbom-scan.py` and the rules of the working tree, so the scan uses the opengrep and cipherscope of the image. It stops if the opengrep of the image is not the version in `scanner/Dockerfile`. Then build the image again: `docker build --platform linux/amd64 -t cbom-extractor:dev scanner`. It also lists the lines whose assets changed (name, family, primitive, status, advisory, dependency) in `diff.json`. Explain each change. Score the corpus with `python3 scanner/src/score-corpus.py <corpus> <cbom-result.json> <root>` and compare with the last score.
 4. Commit in cbom-rules first. Push, and make sure the cbom-rules CI passes.
 5. In cbom-extractor, move the submodule pointer (`git add scanner/rules`), commit, and open a pull request.
 6. Before you push cbom-extractor, look at the open pull requests and the remote branches. A merged pull request deletes its branch. A push to that branch name makes the branch again.
