@@ -10,4 +10,48 @@ rules:
           regex: ^(DigestUtils|Sha512DigestUtils|HmacUtils|Hashing)$
       - metavariable-regex:
           metavariable: $F
-          regex: (?i)^(md5|sha1|sha256|sha384|sha512|sha)(hex|digest)?$|^shaHex$
+          regex: (?i)^(md5|sha1|sha256|sha384|sha512|sha)(hex|digest)?$|^shaHex$|^get(Md5|Sha256|Sha384|Sha512)Digest$|^getHmac(Md5|Sha1|Sha256|Sha384|Sha512)$
+
+  # opengrep resolves a static import and a fully qualified call to this name.
+  - id: commons-codec-digest
+    message: DigestUtils.$F
+    severity: INFO
+    languages: [java]
+    patterns:
+      - pattern: org.apache.commons.codec.digest.DigestUtils.$F(...)
+      - metavariable-regex:
+          metavariable: $F
+          regex: (?i)^(md5|sha1|sha256|sha384|sha512|sha)(hex|digest)?$|^get(Md5|Sha256|Sha384|Sha512)Digest$
+
+  - id: commons-codec-hmac-enum
+    message: $A
+    severity: INFO
+    languages: [java, kotlin]
+    patterns:
+      - pattern: HmacAlgorithms.$A
+      - metavariable-regex:
+          metavariable: $A
+          regex: ^HMAC_(MD5|SHA_(1|224|256|384|512))$
+
+  # Measured 2026-12-29 on OpenJDK 26.0.1 (SUN provider): "SHA" and "SHA-1" give the same digest of "abc" (a9993e36...).
+  - id: java-messagedigest-sha
+    message: SHA-1
+    severity: INFO
+    languages: [java, kotlin]
+    pattern: MessageDigest.getInstance("SHA", ...)
+
+  - id: bouncycastle-digest
+    message: $ALG
+    severity: INFO
+    languages: [java]
+    patterns:
+      - pattern: new $C(...)
+      - metavariable-regex:
+          metavariable: $C
+          regex: ^(?P<ALG>SHA1|SHA224|SHA256|SHA384|SHA512|MD5)Digest$
+
+  - id: bouncycastle-ocsp-sha1
+    message: SHA-1
+    severity: INFO
+    languages: [java]
+    pattern: CertificateID.HASH_SHA1

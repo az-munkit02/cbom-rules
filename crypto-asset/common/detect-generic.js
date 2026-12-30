@@ -45,7 +45,7 @@ async function webCrypto(data, key, wrappingKey, base, ikm, salt, info, iv, coun
   // ruleid: crypto-literal-algorithm
   await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-512" }, key, data); // message: ECDSA, SHA-512
   // ruleid: crypto-literal-algorithm
-  await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-384" }, true, ["deriveBits"]); // message: ECDH
+  await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-384" }, true, ["deriveBits"]); // message: ECDH, P-384
   // ruleid: crypto-literal-algorithm
   await crypto.subtle.generateKey({ name: "Ed25519" }, true, ["sign", "verify"]); // message: Ed25519
   // ruleid: crypto-literal-algorithm
