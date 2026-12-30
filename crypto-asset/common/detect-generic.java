@@ -14,9 +14,9 @@ class LiteralUse {
         String transformation = "RSA/ECB/OAEPWithSHA-256AndMGF1Padding"; // message: RSA/ECB/OAEPWithSHA-256AndMGF1Padding
         // ruleid: crypto-literal-algorithm
         Cipher.getInstance("Blowfish/CBC/NoPadding"); // message: Blowfish/CBC/NoPadding
-        // todoruleid: crypto-literal-algorithm
-        String sm4Transformation = "SM4/GCM/NoPadding";
-        // todoruleid: crypto-literal-algorithm
-        this.random = SecureRandom.getInstance("SHA1PRNG");
+        // ruleid: crypto-literal-algorithm
+        String sm4Transformation = "SM4/GCM/NoPadding"; // message: SM4/GCM/NoPadding
+        // ruleid: crypto-literal-algorithm
+        this.random = SecureRandom.getInstance("SHA1PRNG"); // message: SHA1PRNG
     }
 }
