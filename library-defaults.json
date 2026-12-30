@@ -88,5 +88,29 @@
       }
     ],
     "source": "swift-sodium master, Sources/Sodium/PWHash.swift: hash() line 119 has alg: Alg = .Default, line 27 maps .Default to crypto_pwhash_alg_default(), and str() calls crypto_pwhash_str. libsodium master: crypto_pwhash.h line 25 defines crypto_pwhash_ALG_DEFAULT as crypto_pwhash_ALG_ARGON2ID13, and crypto_pwhash.c lines 148 to 154 make crypto_pwhash_str call crypto_pwhash_argon2id_str. Read 2026-12-18."
+  },
+  "spring-delegating-password-encoder-default": {
+    "function": "PasswordEncoderFactories.createDelegatingPasswordEncoder() encodes new passwords with its default id",
+    "ecosystem": "maven",
+    "package": "org.springframework.security:spring-security-crypto",
+    "versions": [
+      {
+        "below": null,
+        "name": "bcrypt (Spring Security DelegatingPasswordEncoder default)"
+      }
+    ],
+    "source": "Read 2026-12-29 in spring-projects/spring-security crypto/src/main/java/org/springframework/security/crypto/factory/PasswordEncoderFactories.java: encodingId = \"bcrypt\" on main (c09e55a692), 5.8.x (8806e0176c) and 5.0.x (21e092c141)."
+  },
+  "spring-argon2-encoder-default": {
+    "function": "new Argon2PasswordEncoder(...) and Argon2PasswordEncoder.defaultsForSpringSecurity_v*()",
+    "ecosystem": "maven",
+    "package": "org.springframework.security:spring-security-crypto",
+    "versions": [
+      {
+        "below": null,
+        "name": "Argon2id (Spring Security Argon2PasswordEncoder)"
+      }
+    ],
+    "source": "Read 2026-12-29 in spring-projects/spring-security crypto/src/main/java/org/springframework/security/crypto/argon2/Argon2PasswordEncoder.java: new Argon2Parameters.Builder(Argon2Parameters.ARGON2_id) on main (c09e55a692) and 5.8.x (8806e0176c), and no other Argon2 type in the class."
   }
 }

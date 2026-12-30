@@ -22,9 +22,37 @@ rules:
           - pattern: io.jsonwebtoken.SignatureAlgorithm.$A
           - pattern: Jwts.SIG.$A
           - pattern: Algorithm.$A(...)
+          - pattern: JWSAlgorithm.$A
       - metavariable-regex:
           metavariable: $A
           regex: ^((HS|RS|ES|PS)(256|384|512)|(HMAC|RSA|ECDSA)(256|384|512)|EdDSA)$
+
+  - id: crypto-java-jwe-enum
+    message: $A
+    severity: INFO
+    languages: [java, kotlin]
+    patterns:
+      - pattern: Jwts.ENC.$A
+      - metavariable-regex:
+          metavariable: $A
+          regex: ^A(128|192|256)(GCM|CBC_HS(256|384|512))$
+
+  # jjwt Keys.java (main fb71496164, read 2026-12-29): 512 bits or more give HmacSHA512, 384 give HmacSHA384, 256 give HmacSHA256.
+  - id: crypto-java-jwt-hmac-key
+    message: HMAC-SHA (jjwt key length picks SHA-256/384/512)
+    severity: INFO
+    languages: [java, kotlin]
+    pattern: Keys.hmacShaKeyFor(...)
+
+  - id: crypto-java-key-spec
+    message: $ALG
+    severity: INFO
+    languages: [java]
+    patterns:
+      - pattern: new $C(...)
+      - metavariable-regex:
+          metavariable: $C
+          regex: ^(?P<ALG>RSA|DSA|EC|DH|DES|DESede)(Public|Private|PrivateCrt|MultiPrimePrivateCrt)?KeySpec$
 
   # The algorithm is the library default: library-defaults.json names it, with its source.
   - id: java-cipher-aes-default
